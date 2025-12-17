@@ -24,16 +24,16 @@ impl Counter {
     }
 }
 
-pub fn get_password() {
+pub fn get_password(file_path: &Path) -> Option<i32> {
     println!("--- Day 1: Secret Entrance ---");
+    info!("Loading data from {} ...", file_path.display());
     let mut counter = Counter {
         current: 50,
         limit: 100,
         count: 0,
     };
 
-    let file_path = Path::new("/tmp/day1.txt");
-    let file = File::open(file_path).unwrap();
+    let file = File::open(file_path).ok()?;
     let reader = BufReader::new(file);
 
     debug!("counter.current={}", counter.current);
@@ -50,4 +50,19 @@ pub fn get_password() {
         );
     }
     println!("The password is {}", counter.count);
+    return Some(counter.count);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::path::PathBuf;
+    use test_log::test;
+
+    #[test]
+    fn test_day1() {
+        let mut d = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+        d.push(r"src/tests/fixtures/day1.txt");
+        assert_eq!(get_password(&d).unwrap(), 3);
+    }
 }

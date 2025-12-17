@@ -1,6 +1,6 @@
 use env_logger;
 use std::fs::File;
-use std::io::{BufRead, BufReader, Result};
+use std::io::{BufReader, Result};
 
 pub mod secret_entrance;
 
@@ -24,9 +24,15 @@ fn main() -> Result<()> {
     let mut reader = BufReader::new(file);
 
     // All dayN implementation accepts a file, and uses BufReader
-    // to faciliate the testing.
-    //
-    secret_entrance::get_password(&mut reader);
+    // to facilitate the testing.
+    match args.day.as_str() {
+        "day1" => {
+            secret_entrance::get_password(&mut reader);
+        }
+        _ => {
+            println!("Please specify a legit day.")
+        }
+    }
 
     Ok(())
 }

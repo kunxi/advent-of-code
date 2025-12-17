@@ -1,5 +1,5 @@
 use log::debug;
-use std::io::{BufRead, BufReader, Read};
+use std::io::BufRead;
 
 struct Counter {
     current: i32,
@@ -39,7 +39,7 @@ pub fn get_password<R: BufRead>(reader: &mut R) -> Option<i32> {
         let amount: i32 = amount_str.parse().expect("Failed to parse integer");
         counter.increment(direction, amount);
         debug!(
-            "direction={}, amout={}, current={}",
+            "direction={}, amount={}, current={}",
             direction, amount, counter.current
         );
     }
@@ -49,14 +49,15 @@ pub fn get_password<R: BufRead>(reader: &mut R) -> Option<i32> {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
-    use std::path::PathBuf;
+    use std::io::{BufReader, Cursor};
     use test_log::test;
+
+    use crate::secret_entrance::get_password;
 
     #[test]
     fn test_day1() {
-        let mut d = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-        d.push(r"src/tests/fixtures/day1.txt");
-        // assert_eq!(get_password(&d).unwrap(), 3);
+        let data = include_str!("tests/fixtures/day1.txt");
+        let mut reader: BufReader<Cursor<&str>> = BufReader::new(Cursor::new(data));
+        assert_eq!(get_password(&mut reader).unwrap(), 3);
     }
 }

@@ -1,8 +1,9 @@
-use crate::secret_entrance::foo;
+use std::env;
 
 pub mod secret_entrance;
 
 fn main() {
-    println!("Hello, world!");
-    foo();
+    let cwd = env::current_dir().unwrap();
+    println!("Current working directory: {}", cwd.display());
+    secret_entrance::get_password();
 }

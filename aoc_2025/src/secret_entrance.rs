@@ -1,7 +1,5 @@
-use log::{debug, info};
-use std::fs::File;
-use std::io::{BufRead, BufReader};
-use std::path::Path;
+use log::debug;
+use std::io::BufRead;
 
 struct Counter {
     current: i32,
@@ -24,17 +22,13 @@ impl Counter {
     }
 }
 
-pub fn get_password(file_path: &Path) -> Option<i32> {
+pub fn get_password<R: BufRead>(reader: &mut R) -> Option<i32> {
     println!("--- Day 1: Secret Entrance ---");
-    info!("Loading data from {} ...", file_path.display());
     let mut counter = Counter {
         current: 50,
         limit: 100,
         count: 0,
     };
-
-    let file = File::open(file_path).ok()?;
-    let reader = BufReader::new(file);
 
     debug!("counter.current={}", counter.current);
 
@@ -45,7 +39,7 @@ pub fn get_password(file_path: &Path) -> Option<i32> {
         let amount: i32 = amount_str.parse().expect("Failed to parse integer");
         counter.increment(direction, amount);
         debug!(
-            "direction={}, amout={}, current={}",
+            "direction={}, amount={}, current={}",
             direction, amount, counter.current
         );
     }
@@ -55,14 +49,15 @@ pub fn get_password(file_path: &Path) -> Option<i32> {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
-    use std::path::PathBuf;
+    use std::io::{BufReader, Cursor};
     use test_log::test;
+
+    use crate::secret_entrance::get_password;
 
     #[test]
     fn test_day1() {
-        let mut d = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-        d.push(r"src/tests/fixtures/day1.txt");
-        assert_eq!(get_password(&d).unwrap(), 3);
+        let data = include_str!("tests/fixtures/day1.txt");
+        let mut reader: BufReader<Cursor<&str>> = BufReader::new(Cursor::new(data));
+        assert_eq!(get_password(&mut reader).unwrap(), 3);
     }
 }

@@ -1,21 +1,32 @@
 use env_logger;
-use std::env;
-use std::path::Path;
+use std::fs::File;
+use std::io::{BufRead, BufReader, Result};
 
 pub mod secret_entrance;
 
-fn main() {
-    env_logger::init();
-    let args: Vec<String> = env::args().collect();
+use argh::FromArgs;
 
-    match args[1].as_str() {
-        "day1" => match args.get(2) {
-            Some(element) => {
-                let file_path = Path::new(&element);
-                secret_entrance::get_password(file_path);
-            }
-            None => println!("Please specify the data file."),
-        },
-        _ => println!("Please specify the dayN and data file."),
-    }
+#[derive(FromArgs)]
+/// Solve the puzzle!
+struct Args {
+    #[argh(positional)]
+    day: String,
+
+    #[argh(positional)]
+    filename: String,
+}
+
+fn main() -> Result<()> {
+    env_logger::init();
+
+    let args: Args = argh::from_env();
+    let file = File::open(args.filename)?;
+    let mut reader = BufReader::new(file);
+
+    // All dayN implementation accepts a file, and uses BufReader
+    // to faciliate the testing.
+    //
+    secret_entrance::get_password(&mut reader);
+
+    Ok(())
 }

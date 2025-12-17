@@ -1,9 +1,8 @@
-use std::env;
+use env_logger;
 
 pub mod secret_entrance;
 
 fn main() {
-    let cwd = env::current_dir().unwrap();
-    println!("Current working directory: {}", cwd.display());
+    env_logger::init();
     secret_entrance::get_password();
 }

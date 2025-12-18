@@ -2,6 +2,7 @@ use env_logger;
 use std::fs::File;
 use std::io::{BufReader, Result};
 
+pub mod gift_shop;
 pub mod secret_entrance;
 
 use argh::FromArgs;

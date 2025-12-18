@@ -28,7 +28,9 @@ fn find_invalid_ids(min: &str, max: &str) -> Vec<i64> {
                         }
                     } else {
                         // x < max_msb
-                        acc.push(x)
+                        if x >= min_lsb {
+                            acc.push(x)
+                        }
                     }
                 } else if x < max_msb {
                     acc.push(x)
@@ -55,6 +57,7 @@ fn find_invalid_ids(min: &str, max: &str) -> Vec<i64> {
 }
 
 pub fn sum_invalid_ids<R: BufRead>(reader: &mut R) -> Option<i64> {
+    println!("--- Day 2: Gift Shop ---");
     let mut acc: i64 = 0;
 
     for line_result in reader.lines() {
@@ -104,6 +107,7 @@ mod tests {
         "446443-446449",
         "38593856-38593862",
         "565653-565659",
+        "25-39",
     }, expected = {
         vec![11, 22],
         vec![99],
@@ -114,6 +118,7 @@ mod tests {
         vec![446446],
         vec![38593859],
         vec![],
+        vec![33],
     })]
     fn test_find_invalid_ids(range: &str, expected: Vec<i64>) {
         let parts: Option<(&str, &str)> = range.split_once('-');

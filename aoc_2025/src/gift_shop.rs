@@ -1,4 +1,5 @@
 use log::debug;
+use std::collections::HashSet;
 use std::io::BufRead;
 
 fn split_number(num: &str, split_by: usize) -> Vec<i64> {
@@ -8,6 +9,20 @@ fn split_number(num: &str, split_by: usize) -> Vec<i64> {
         .map(|chunk| chunk.iter().collect::<String>())
         .map(|s| s.parse::<i64>().expect("failed to parse chunk"))
         .collect::<Vec<i64>>()
+}
+
+fn compare(num: i64, min_parts: &Vec<i64>, max_parts: &Vec<i64>) -> bool {
+    let mut check_lb = true;
+    let mut check_rb = true;
+
+    for (&lb, &rb) in min_parts.iter().zip(max_parts.iter()) {
+        if (check_lb && num < lb) || (check_rb && num > rb) {
+            return false;
+        }
+        check_rb = num == rb;
+        check_lb = num == lb;
+    }
+    return true;
 }
 
 fn find_invalid_ids(min: &str, max: &str, split_by: usize) -> Vec<i64> {
@@ -25,16 +40,10 @@ fn find_invalid_ids(min: &str, max: &str, split_by: usize) -> Vec<i64> {
 
             // Using the cursor, x to iterate min_parts, and max_parts
             for x in min_parts[0]..=max_parts[0] {
-                // we can add x only if:
-                // - from msb to lsb, if max_parts[i] > x > min_parts[i], OK
-                // - or max_parts[i] == x == min_parts[i], OK
-                // so the logic is x < min_parts[i] or x > max_parts[i], FAIL, otherwise OK
-
-                if !min_parts
-                    .iter()
-                    .zip(max_parts.iter())
-                    .any(|(&min_p, &max_p)| x < min_p || x > max_p)
-                {
+                // Scan from msb to lsb, we can add x if:
+                // - max_parts[i] >= x >= min_parts[i] if max_parts[i-1] == min_parts[i-1]
+                // - else x <= max_parts[i]
+                if compare(x, &min_parts, &max_parts) {
                     acc.push(x);
                 }
             }
@@ -49,7 +58,15 @@ fn find_invalid_ids(min: &str, max: &str, split_by: usize) -> Vec<i64> {
             let size = max.len();
             find_invalid_ids(&(format!("1{}", "0".repeat(size - 1))), max, split_by)
         }
-        _ => vec![],
+        _ => {
+            // Pattern matching cannot handle (split_by - 1, 0)
+            if min.len() % split_by == split_by - 1 && max.len() % split_by == 0 {
+                let size = max.len();
+                find_invalid_ids(&(format!("1{}", "0".repeat(size - 1))), max, split_by)
+            } else {
+                vec![]
+            }
+        }
     }
 }
 
@@ -74,12 +91,38 @@ pub fn sum_invalid_ids<R: BufRead>(reader: &mut R) -> Option<i64> {
     return Some(acc);
 }
 
+pub fn sum_invalid_ids_part2<R: BufRead>(reader: &mut R) -> Option<i64> {
+    println!("--- Day 2: Gift Shop Part 2---");
+    let mut acc = HashSet::new();
+
+    for line_result in reader.lines() {
+        let line = line_result.unwrap();
+        for range in line.split(',') {
+            debug!("range={}", range);
+            let parts: Option<(&str, &str)> = range.split_once('-');
+            match parts {
+                Some((min, max)) => {
+                    let partitions: [usize; 7] = [2, 3, 5, 7, 11, 13, 17];
+                    for split_by in partitions.iter() {
+                        acc.extend(find_invalid_ids(min, max, *split_by));
+                    }
+                }
+                None => {}
+            }
+        }
+    }
+
+    let result = acc.iter().sum::<i64>();
+    println!("The sum of invalid IDs is {}", result);
+    return Some(result);
+}
+
 #[cfg(test)]
 mod tests {
     use parameterized::parameterized;
     use std::io::{BufReader, Cursor};
 
-    use crate::gift_shop::{find_invalid_ids, split_number, sum_invalid_ids};
+    use super::*;
 
     #[parameterized(num = {
         "1213",
@@ -132,5 +175,12 @@ mod tests {
         let data = include_str!("tests/fixtures/day2.txt");
         let mut reader: BufReader<Cursor<&str>> = BufReader::new(Cursor::new(data));
         assert_eq!(sum_invalid_ids(&mut reader).unwrap(), 1227775554);
+    }
+
+    #[test]
+    fn test_day2_part2() {
+        let data = include_str!("tests/fixtures/day2.txt");
+        let mut reader: BufReader<Cursor<&str>> = BufReader::new(Cursor::new(data));
+        assert_eq!(sum_invalid_ids_part2(&mut reader).unwrap(), 4174379265);
     }
 }

@@ -30,6 +30,9 @@ fn main() -> Result<()> {
         "day1" => {
             secret_entrance::get_password(&mut reader);
         }
+        "day2" => {
+            gift_shop::sum_invalid_ids(&mut reader);
+        }
         _ => {
             println!("Please specify a legit day.")
         }

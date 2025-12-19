@@ -29,7 +29,7 @@ fn find_invalid_ids(min: &str, max: &str, split_by: usize) -> Vec<i64> {
     assert!(max.len() - min.len() <= 1);
 
     let mut acc: Vec<i64> = vec![];
-    debug!("min={}, max={}", min, max);
+    debug!("min={}, max={}, split_by={}", min, max, split_by);
 
     match (min.len() % split_by, max.len() % split_by) {
         (0, 0) => {
@@ -48,7 +48,7 @@ fn find_invalid_ids(min: &str, max: &str, split_by: usize) -> Vec<i64> {
                 }
             }
 
-            return acc.iter().map(|&x| x * factor).collect();
+            return dbg!(acc.iter().map(|&x| x * factor).collect());
         }
         (0, 1) => {
             let size = min.len();
@@ -102,7 +102,7 @@ pub fn sum_invalid_ids_part2<R: BufRead>(reader: &mut R) -> Option<i64> {
             let parts: Option<(&str, &str)> = range.split_once('-');
             match parts {
                 Some((min, max)) => {
-                    let partitions: [usize; 7] = [2, 3, 5, 7, 11, 13, 17];
+                    let partitions: [usize; 10] = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29];
                     for split_by in partitions.iter() {
                         acc.extend(find_invalid_ids(min, max, *split_by));
                     }

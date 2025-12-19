@@ -33,8 +33,12 @@ fn main() -> Result<()> {
         "day2" => {
             gift_shop::sum_invalid_ids(&mut reader);
         }
+
+        "day2.5" => {
+            gift_shop::sum_invalid_ids_part2(&mut reader);
+        }
         _ => {
-            println!("Please specify a legit day.")
+            println!("Please specify a legit dayN.")
         }
     }
 

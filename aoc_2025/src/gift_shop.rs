@@ -48,7 +48,7 @@ fn find_invalid_ids(min: &str, max: &str, split_by: usize) -> Vec<i64> {
                 }
             }
 
-            return dbg!(acc.iter().map(|&x| x * factor).collect());
+            return acc.iter().map(|&x| x * factor).collect();
         }
         (0, 1) => {
             let size = min.len();
@@ -70,30 +70,13 @@ fn find_invalid_ids(min: &str, max: &str, split_by: usize) -> Vec<i64> {
     }
 }
 
-pub fn sum_invalid_ids<R: BufRead>(reader: &mut R) -> Option<i64> {
-    println!("--- Day 2: Gift Shop ---");
-    let mut acc: i64 = 0;
-
-    for line_result in reader.lines() {
-        let line = line_result.unwrap();
-        for range in line.split(',') {
-            debug!("range={}", range);
-            let parts: Option<(&str, &str)> = range.split_once('-');
-            match parts {
-                Some((min, max)) => {
-                    acc += find_invalid_ids(min, max, 2).iter().sum::<i64>();
-                }
-                None => {}
-            }
-        }
-    }
-    println!("The sum of invalid IDs is {}", acc);
-    return Some(acc);
-}
-
-pub fn sum_invalid_ids_part2<R: BufRead>(reader: &mut R) -> Option<i64> {
-    println!("--- Day 2: Gift Shop Part 2---");
+pub fn sum_invalid_ids<R: BufRead>(reader: &mut R, part: usize) -> Option<i64> {
     let mut acc = HashSet::new();
+    let partitions = match part {
+        1 => vec![2],
+        2 => vec![2, 3, 5, 7, 11, 13, 17, 19, 23, 29],
+        _ => vec![],
+    };
 
     for line_result in reader.lines() {
         let line = line_result.unwrap();
@@ -102,7 +85,6 @@ pub fn sum_invalid_ids_part2<R: BufRead>(reader: &mut R) -> Option<i64> {
             let parts: Option<(&str, &str)> = range.split_once('-');
             match parts {
                 Some((min, max)) => {
-                    let partitions: [usize; 10] = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29];
                     for split_by in partitions.iter() {
                         acc.extend(find_invalid_ids(min, max, *split_by));
                     }
@@ -113,7 +95,6 @@ pub fn sum_invalid_ids_part2<R: BufRead>(reader: &mut R) -> Option<i64> {
     }
 
     let result = acc.iter().sum::<i64>();
-    println!("The sum of invalid IDs is {}", result);
     return Some(result);
 }
 
@@ -174,13 +155,13 @@ mod tests {
     fn test_day2() {
         let data = include_str!("tests/fixtures/day2.txt");
         let mut reader: BufReader<Cursor<&str>> = BufReader::new(Cursor::new(data));
-        assert_eq!(sum_invalid_ids(&mut reader).unwrap(), 1227775554);
+        assert_eq!(sum_invalid_ids(&mut reader, 1).unwrap(), 1227775554);
     }
 
     #[test]
     fn test_day2_part2() {
         let data = include_str!("tests/fixtures/day2.txt");
         let mut reader: BufReader<Cursor<&str>> = BufReader::new(Cursor::new(data));
-        assert_eq!(sum_invalid_ids_part2(&mut reader).unwrap(), 4174379265);
+        assert_eq!(sum_invalid_ids(&mut reader, 2).unwrap(), 4174379265);
     }
 }

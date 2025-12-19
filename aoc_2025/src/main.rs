@@ -11,11 +11,16 @@ use argh::FromArgs;
 #[derive(FromArgs)]
 /// Solve the puzzle!
 struct Args {
-    #[argh(positional)]
-    day: String,
+    /// the puzzle of dayN
+    #[argh(option, short = 'd')]
+    day: usize,
 
     #[argh(positional)]
     filename: String,
+
+    /// an optional part for multi-part day
+    #[argh(option, short = 'p')]
+    part: Option<usize>,
 }
 
 fn main() -> Result<()> {
@@ -27,27 +32,28 @@ fn main() -> Result<()> {
 
     // All dayN implementation accepts a file, and uses BufReader
     // to facilitate the testing.
-    match args.day.as_str() {
-        "day1" => {
-            secret_entrance::get_password(&mut reader);
-        }
-        "day2" => {
-            gift_shop::sum_invalid_ids(&mut reader);
-        }
+    let suffix = match args.part {
+        Some(value) => format!("Part {} ", value),
+        None => "".to_string(),
+    };
+    let part = match args.part {
+        Some(value) => value,
+        None => 1,
+    };
 
-        "day2.5" => {
-            gift_shop::sum_invalid_ids_part2(&mut reader);
-        }
-        "day3" => {
-            lobby::max_voltage(&mut reader);
-        }
+    let titles = ["placeholder", "Secret Entrance", "Gift Shop", "Lobby"];
 
-        "day3.5" => {
-            lobby::max_voltage_part2(&mut reader);
-        }
-        _ => {
-            println!("Please specify a legit dayN.")
-        }
+    println!("--- Day {} {} {}---", args.day, titles[args.day], suffix);
+    let result: Option<i64> = match args.day {
+        1 => secret_entrance::get_password(&mut reader, part),
+        2 => gift_shop::sum_invalid_ids(&mut reader, part),
+        3 => lobby::max_voltage(&mut reader, part),
+        _ => None,
+    };
+
+    match result {
+        Some(value) => println!("The result is {value}"),
+        None => println!("Please specify a legit dayN."),
     }
 
     Ok(())

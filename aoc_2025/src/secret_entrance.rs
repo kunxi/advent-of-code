@@ -4,7 +4,6 @@ use std::io::BufRead;
 struct Counter {
     current: i32,
     limit: i32,
-    // TODO: how to avoid initializing count?
     count: i32,
 }
 
@@ -22,8 +21,7 @@ impl Counter {
     }
 }
 
-pub fn get_password<R: BufRead>(reader: &mut R) -> Option<i32> {
-    println!("--- Day 1: Secret Entrance ---");
+pub fn get_password<R: BufRead>(reader: &mut R, _part: usize) -> Option<i64> {
     let mut counter = Counter {
         current: 50,
         limit: 100,
@@ -43,8 +41,7 @@ pub fn get_password<R: BufRead>(reader: &mut R) -> Option<i32> {
             direction, amount, counter.current
         );
     }
-    println!("The password is {}", counter.count);
-    return Some(counter.count);
+    return Some(counter.count as i64);
 }
 
 #[cfg(test)]
@@ -58,6 +55,6 @@ mod tests {
     fn test_day1() {
         let data = include_str!("tests/fixtures/day1.txt");
         let mut reader: BufReader<Cursor<&str>> = BufReader::new(Cursor::new(data));
-        assert_eq!(get_password(&mut reader).unwrap(), 3);
+        assert_eq!(get_password(&mut reader, 1).unwrap(), 3);
     }
 }

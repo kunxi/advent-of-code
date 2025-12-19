@@ -4,6 +4,7 @@ use std::io::{BufReader, Result};
 
 pub mod gift_shop;
 pub mod lobby;
+pub mod printing_department;
 pub mod secret_entrance;
 
 use argh::FromArgs;
@@ -41,13 +42,20 @@ fn main() -> Result<()> {
         None => 1,
     };
 
-    let titles = ["placeholder", "Secret Entrance", "Gift Shop", "Lobby"];
+    let titles = [
+        "placeholder",
+        "Secret Entrance",
+        "Gift Shop",
+        "Lobby",
+        "Printing Department",
+    ];
 
     println!("--- Day {} {} {}---", args.day, titles[args.day], suffix);
     let result: Option<i64> = match args.day {
         1 => secret_entrance::get_password(&mut reader, part),
         2 => gift_shop::sum_invalid_ids(&mut reader, part),
         3 => lobby::max_voltage(&mut reader, part),
+        4 => printing_department::count_rolls(&mut reader, part),
         _ => None,
     };
 

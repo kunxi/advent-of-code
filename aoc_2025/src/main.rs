@@ -41,6 +41,10 @@ fn main() -> Result<()> {
         "day3" => {
             lobby::max_voltage(&mut reader);
         }
+
+        "day3.5" => {
+            lobby::max_voltage_part2(&mut reader);
+        }
         _ => {
             println!("Please specify a legit dayN.")
         }

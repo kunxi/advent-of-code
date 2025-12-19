@@ -21,7 +21,7 @@ impl Counter {
     }
 }
 
-pub fn get_password<R: BufRead>(reader: &mut R, _part: Option<usize>) -> Option<i64> {
+pub fn get_password<R: BufRead>(reader: &mut R, _part: usize) -> Option<i64> {
     let mut counter = Counter {
         current: 50,
         limit: 100,
@@ -55,6 +55,6 @@ mod tests {
     fn test_day1() {
         let data = include_str!("tests/fixtures/day1.txt");
         let mut reader: BufReader<Cursor<&str>> = BufReader::new(Cursor::new(data));
-        assert_eq!(get_password(&mut reader, None).unwrap(), 3);
+        assert_eq!(get_password(&mut reader, 1).unwrap(), 3);
     }
 }

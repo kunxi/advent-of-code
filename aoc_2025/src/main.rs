@@ -36,14 +36,18 @@ fn main() -> Result<()> {
         Some(value) => format!("Part {} ", value),
         None => "".to_string(),
     };
+    let part = match args.part {
+        Some(value) => value,
+        None => 1,
+    };
 
-    let titles = ["placeholder", "Secret Entrance"];
+    let titles = ["placeholder", "Secret Entrance", "Gift Shop"];
 
     println!("--- Day {} {} {}---", args.day, titles[args.day], suffix);
     let result: Option<i64> = match args.day {
-        1 => secret_entrance::get_password(&mut reader, args.part),
+        1 => secret_entrance::get_password(&mut reader, part),
+        2 => gift_shop::sum_invalid_ids(&mut reader, part),
         /*
-        2 => gift_shop::sum_invalid_ids(&mut reader, args.part)
         3 => lobby::max_voltage(&mut reader, args.part)
         */
         _ => None,

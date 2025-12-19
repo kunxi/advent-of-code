@@ -3,6 +3,7 @@ use std::fs::File;
 use std::io::{BufReader, Result};
 
 pub mod gift_shop;
+pub mod lobby;
 pub mod secret_entrance;
 
 use argh::FromArgs;
@@ -36,6 +37,9 @@ fn main() -> Result<()> {
 
         "day2.5" => {
             gift_shop::sum_invalid_ids_part2(&mut reader);
+        }
+        "day3" => {
+            lobby::max_voltage(&mut reader);
         }
         _ => {
             println!("Please specify a legit dayN.")

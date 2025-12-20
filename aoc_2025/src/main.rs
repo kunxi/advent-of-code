@@ -2,6 +2,7 @@ use env_logger;
 use std::fs::File;
 use std::io::{BufReader, Result};
 
+pub mod cafeteria;
 pub mod gift_shop;
 pub mod lobby;
 pub mod printing_department;
@@ -48,6 +49,7 @@ fn main() -> Result<()> {
         "Gift Shop",
         "Lobby",
         "Printing Department",
+        "Cafeteria",
     ];
 
     println!("--- Day {} {} {}---", args.day, titles[args.day], suffix);

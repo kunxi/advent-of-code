@@ -1,18 +1,19 @@
 use std::cmp::{Reverse, max};
 use std::collections::BinaryHeap;
+use std::io::BufRead;
 
-struct Segments {
-    segments: Vec<(i32, i32)>,
+struct SegmentList {
+    segments: Vec<(i64, i64)>,
 }
 
-impl Segments {
-    pub fn new(ranges: Vec<(i32, i32)>) -> Self {
+impl SegmentList {
+    pub fn new(ranges: Vec<(i64, i64)>) -> Self {
         // sort the ranges with min-heap
         let mut min_heap = BinaryHeap::new();
         for (x, y) in ranges {
             min_heap.push((Reverse(x), Reverse(y)));
         }
-        let mut segments: Vec<(i32, i32)> = vec![];
+        let mut segments: Vec<(i64, i64)> = vec![];
         loop {
             // Compare the (c, d) to the last element (a, b) of segments if presented
             match min_heap.pop() {
@@ -39,7 +40,7 @@ impl Segments {
         Self { segments: segments }
     }
 
-    pub fn query(&self, needle: i32) -> bool {
+    pub fn query(&self, needle: i64) -> bool {
         let mut low = 0;
         let mut high = self.segments.len(); // Use exclusive upper bound
 
@@ -59,6 +60,40 @@ impl Segments {
     }
 }
 
+pub fn query_segments<R: BufRead>(reader: &mut R, part: usize) -> Option<i64> {
+    // Load the data
+    let mut line_iter = reader.lines().map(|l| l.unwrap());
+    let mut ranges: Vec<(i64, i64)> = vec![];
+    loop {
+        match line_iter.next() {
+            Some(line) => {
+                let parts: Option<(&str, &str)> = line.split_once('-');
+                match parts {
+                    Some((min, max)) => ranges.push((
+                        min.parse::<i64>().expect("foo"),
+                        max.parse::<i64>().expect("bar"),
+                    )),
+                    None => break,
+                }
+            }
+            None => break,
+        }
+    }
+    let segments = SegmentList::new(ranges);
+    // Now handle needles
+    let mut acc = 0;
+    loop {
+        match line_iter.next() {
+            Some(line) => {
+                let needle = line.parse::<i64>().expect("spam");
+                acc += segments.query(needle) as i64
+            }
+            None => break,
+        }
+    }
+    return Some(acc);
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -66,7 +101,7 @@ mod tests {
     #[test]
     fn test_query() {
         let ranges = vec![(3, 5), (10, 14), (16, 20), (12, 18)];
-        let segments = Segments::new(ranges);
+        let segments = SegmentList::new(ranges);
 
         for &needle in [1, 8].iter() {
             assert!(!segments.query(needle));

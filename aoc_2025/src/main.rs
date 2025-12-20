@@ -58,6 +58,7 @@ fn main() -> Result<()> {
         2 => gift_shop::sum_invalid_ids(&mut reader, part),
         3 => lobby::max_voltage(&mut reader, part),
         4 => printing_department::count_rolls(&mut reader, part),
+        5 => cafeteria::query_segments(&mut reader, part),
         _ => None,
     };
 

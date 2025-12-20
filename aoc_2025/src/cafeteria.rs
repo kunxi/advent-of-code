@@ -58,6 +58,10 @@ impl SegmentList {
         }
         false
     }
+
+    pub fn count(&self) -> i64 {
+        self.segments.iter().map(|(x, y)| y - x + 1).sum()
+    }
 }
 
 pub fn query_segments<R: BufRead>(reader: &mut R, part: usize) -> Option<i64> {
@@ -80,18 +84,24 @@ pub fn query_segments<R: BufRead>(reader: &mut R, part: usize) -> Option<i64> {
         }
     }
     let segments = SegmentList::new(ranges);
-    // Now handle needles
-    let mut acc = 0;
-    loop {
-        match line_iter.next() {
-            Some(line) => {
-                let needle = line.parse::<i64>().expect("spam");
-                acc += segments.query(needle) as i64
+
+    if part == 1 {
+        // Now handle needles
+        let mut acc = 0;
+        loop {
+            match line_iter.next() {
+                Some(line) => {
+                    let needle = line.parse::<i64>().expect("spam");
+                    acc += segments.query(needle) as i64
+                }
+                None => break,
             }
-            None => break,
         }
+        return Some(acc);
+    } else {
+        // part == 2
+        return Some(segments.count());
     }
-    return Some(acc);
 }
 
 #[cfg(test)]
@@ -110,5 +120,12 @@ mod tests {
         for &needle in [5, 11, 17].iter() {
             assert!(segments.query(needle));
         }
+    }
+
+    #[test]
+    fn test_count() {
+        let ranges = vec![(3, 5), (10, 14), (16, 20), (12, 18)];
+        let segments = SegmentList::new(ranges);
+        assert_eq!(segments.count(), 14);
     }
 }

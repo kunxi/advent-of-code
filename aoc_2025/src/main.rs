@@ -7,6 +7,7 @@ pub mod gift_shop;
 pub mod lobby;
 pub mod printing_department;
 pub mod secret_entrance;
+pub mod trash_compactor;
 
 use argh::FromArgs;
 
@@ -50,6 +51,7 @@ fn main() -> Result<()> {
         "Lobby",
         "Printing Department",
         "Cafeteria",
+        "Trash Compactor",
     ];
 
     println!("--- Day {} {} {}---", args.day, titles[args.day], suffix);
@@ -59,6 +61,7 @@ fn main() -> Result<()> {
         3 => lobby::max_voltage(&mut reader, part),
         4 => printing_department::count_rolls(&mut reader, part),
         5 => cafeteria::query_segments(&mut reader, part),
+        6 => trash_compactor::computer_cephalopod_number(&mut reader, part),
         _ => None,
     };
 

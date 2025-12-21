@@ -4,6 +4,7 @@ use std::io::{BufReader, Result};
 
 pub mod cafeteria;
 pub mod gift_shop;
+pub mod laboratories;
 pub mod lobby;
 pub mod printing_department;
 pub mod secret_entrance;
@@ -52,6 +53,7 @@ fn main() -> Result<()> {
         "Printing Department",
         "Cafeteria",
         "Trash Compactor",
+        "Laboratories",
     ];
 
     println!("--- Day {} {} {}---", args.day, titles[args.day], suffix);
@@ -62,6 +64,7 @@ fn main() -> Result<()> {
         4 => printing_department::count_rolls(&mut reader, part),
         5 => cafeteria::query_segments(&mut reader, part),
         6 => trash_compactor::computer_cephalopod_number(&mut reader, part),
+        7 => laboratories::count_beams(&mut reader, part),
         _ => None,
     };
 

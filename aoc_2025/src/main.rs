@@ -61,7 +61,7 @@ fn main() -> Result<()> {
         3 => lobby::max_voltage(&mut reader, part),
         4 => printing_department::count_rolls(&mut reader, part),
         5 => cafeteria::query_segments(&mut reader, part),
-        6 => trash_compactor::compute_preemptively(&mut reader, part),
+        6 => trash_compactor::computer_cephalopod_number(&mut reader, part),
         _ => None,
     };
 

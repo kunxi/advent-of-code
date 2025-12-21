@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 use std::io::BufRead;
 
-fn count_beams<R: BufRead>(reader: &mut R) -> Option<i64> {
+pub fn count_beams<R: BufRead>(reader: &mut R) -> Option<i64> {
     let mut line_iter = reader.lines().map(|l| l.unwrap());
 
     // Read the first line to bootstrap the beam

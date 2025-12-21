@@ -58,51 +58,45 @@ fn compute_rtl<R: BufRead>(reader: &mut R) -> Option<i64> {
             }
         })
         .collect();
+
     loop {
         match line_iter.next() {
             Some(line) => {
-                let nums = line
-                    .chars()
-                    .map(|x| x.to_string())
-                    .map(|x| {
-                        if x == " " {
-                            "0".parse::<i64>()
-                        } else {
-                            x.parse::<i64>()
-                        }
-                    })
-                    .collect::<Result<Vec<i64>, _>>();
+                let nums: Vec<String> = line.chars().map(|x| x.to_string()).collect();
 
-                match nums {
-                    Ok(vals) => {
-                        let numbers = zip(numbers, vals).map(|(x, y)| x * 10 + y).collect();
-                    }
-                    Err(_) => {
-                        // Reach the bottom, parse the op
-                        let ops: Vec<usize, String> =
-                            line.char_indices().map(|(index, c)| (index, c.to_string()))
-                                .fitler(|(_, x)| x != " ")
-                                .collect()
+                if line.contains('*') {
+                    // The last line, apply the operations
+                    let ops: Vec<(usize, char)> =
+                        line.char_indices().filter(|(_, x)| *x != ' ').collect();
 
-                        let mut acc = 0;
-                        for (x, y) in zip(&ops, &ops[1..]) {
-                            let (begin, end) = (x.0, y.0); // using inclusive..exclusive raninge here
-                            let op = x.1;
-                            acc += match op {
-                                '*' => numbers[begin..end].iter().fold(1, |acc, &elem| acc * elem),
-                                '+' => numbers[begin..end].iter().fold(0, |acc, &elem| acc + elem),
-                                _ => 0,
-                            }
-                        }
-                        // Handle the last range
-                        let (index, op) = ops.last();
+                    let mut acc = 0;
+                    for (x, y) in zip(&ops, &ops[1..]) {
+                        let (begin, end) = (x.0, y.0 - 1); // using inclusive..exclusive range here
+                        let op = x.1;
                         acc += match op {
-                            '*' => numbers[index..].iter().fold(1, |acc, &elem| acc * elem),
-                            '+' => numbers[index..].iter().fold(0, |acc, &elem| acc + elem),
+                            '*' => numbers[begin..end].iter().fold(1, |acc, &elem| acc * elem),
+                            '+' => numbers[begin..end].iter().fold(0, |acc, &elem| acc + elem),
                             _ => 0,
-                        };
-                        return Some(acc);
+                        }
                     }
+                    // Handle the last range
+                    let (index, op) = ops.last().unwrap();
+                    acc += match op {
+                        '*' => numbers[*index..].iter().fold(1, |acc, &elem| acc * elem),
+                        '+' => numbers[*index..].iter().fold(0, |acc, &elem| acc + elem),
+                        _ => 0,
+                    };
+                    return Some(acc);
+                } else {
+                    numbers = zip(numbers, nums)
+                        .map(|(acc, x)| {
+                            if x == " " {
+                                acc
+                            } else {
+                                acc * 10 + x.parse::<i64>().expect("foo")
+                            }
+                        })
+                        .collect();
                 }
             }
             None => break,

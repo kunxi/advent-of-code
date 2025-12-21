@@ -64,7 +64,7 @@ fn main() -> Result<()> {
         4 => printing_department::count_rolls(&mut reader, part),
         5 => cafeteria::query_segments(&mut reader, part),
         6 => trash_compactor::computer_cephalopod_number(&mut reader, part),
-        7 => laboratories::count_beams(&mut reader),
+        7 => laboratories::count_beams(&mut reader, part),
         _ => None,
     };
 

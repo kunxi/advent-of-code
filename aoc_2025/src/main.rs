@@ -4,6 +4,7 @@ use std::io::{BufReader, Result};
 
 pub mod cafeteria;
 pub mod gift_shop;
+pub mod laboratories;
 pub mod lobby;
 pub mod printing_department;
 pub mod secret_entrance;
@@ -52,6 +53,7 @@ fn main() -> Result<()> {
         "Printing Department",
         "Cafeteria",
         "Trash Compactor",
+        "Laboratories",
     ];
 
     println!("--- Day {} {} {}---", args.day, titles[args.day], suffix);

@@ -76,6 +76,7 @@ fn main() -> Result<()> {
         8 => playground::main(&mut reader, part),
         9 => moive_theater::get_largest_rect(&mut reader, part),
         10 => factory::main(&mut reader, part),
+        11 => reactor::find_path(&mut reader, part),
 
         _ => None,
     };

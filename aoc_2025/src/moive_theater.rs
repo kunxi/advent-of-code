@@ -10,7 +10,7 @@ pub fn cmp(a: usize, b: &usize) -> i32 {
     }
 }
 
-pub fn get_largest_rect<R: BufRead>(reader: &mut R, part: usize) -> Option<i64> {
+pub fn get_largest_rect<R: BufRead>(reader: &mut R, _part: usize) -> Option<i64> {
     let mut top_left: Vec<(usize, usize)> = vec![];
     let mut top_right: Vec<(usize, usize)> = vec![];
     let mut bottom_left: Vec<(usize, usize)> = vec![];
@@ -64,7 +64,7 @@ pub fn get_largest_rect<R: BufRead>(reader: &mut R, part: usize) -> Option<i64> 
 
     for (x, y) in top_left.iter() {
         for (a, b) in bottom_right.iter() {
-            if (a > x && b > y) {
+            if a > x && b > y {
                 let rect = (a - x + 1) * (b - y + 1);
                 largest_rect = max(rect.try_into().unwrap(), largest_rect);
             }
@@ -73,7 +73,7 @@ pub fn get_largest_rect<R: BufRead>(reader: &mut R, part: usize) -> Option<i64> 
 
     for (x, y) in top_right.iter() {
         for (a, b) in bottom_left.iter() {
-            if (x > a && b > y) {
+            if x > a && b > y {
                 let rect = (x - a + 1) * (b - y + 1);
                 largest_rect = max(rect.try_into().unwrap(), largest_rect);
             }

@@ -24,13 +24,17 @@ fn compare(num: i64, min_parts: &Vec<i64>, max_parts: &Vec<i64>) -> bool {
         if (check_lb && num < lb) || (check_rb && num > rb) {
             return false;
         }
-        check_rb = num == rb;
-        check_lb = num == lb;
+        // As long as one part suggests no check, the corresponding bit is no longer need to be checked.
+        check_rb &= num == rb;
+        check_lb &= num == lb;
+        if !check_lb && !check_rb {
+            return true;
+        }
     }
     return true;
 }
 
-fn find_invalid_ids(min: &str, max: &str, split_by: usize) -> Vec<i64> {
+fn enumerate_invalid_ids(min: &str, max: &str, split_by: usize) -> Vec<i64> {
     assert!(max.len() - min.len() <= 1);
 
     let mut acc: Vec<i64> = vec![];
@@ -56,13 +60,13 @@ fn find_invalid_ids(min: &str, max: &str, split_by: usize) -> Vec<i64> {
         }
         (0, 1) => {
             let size = min.len();
-            find_invalid_ids(min, &("9".repeat(size)), split_by)
+            enumerate_invalid_ids(min, &("9".repeat(size)), split_by)
         }
         _ => {
             // Pattern matching cannot handle (split_by - 1, 0)
             if min.len() % split_by == split_by - 1 && max.len() % split_by == 0 {
                 let size = max.len();
-                find_invalid_ids(&(format!("1{}", "0".repeat(size - 1))), max, split_by)
+                enumerate_invalid_ids(&(format!("1{}", "0".repeat(size - 1))), max, split_by)
             } else {
                 vec![]
             }
@@ -74,7 +78,7 @@ pub fn sum_invalid_ids<R: BufRead>(reader: &mut R, part: usize) -> Option<i64> {
     let mut acc = HashSet::new();
     let partitions = match part {
         1 => vec![2],
-        2 => vec![2, 3, 5, 7, 11, 13, 17, 19, 23, 29],
+        2 => vec![2, 3, 5, 7, 11],
         _ => vec![],
     };
 
@@ -86,7 +90,7 @@ pub fn sum_invalid_ids<R: BufRead>(reader: &mut R, part: usize) -> Option<i64> {
             match parts {
                 Some((min, max)) => {
                     for split_by in partitions.iter() {
-                        acc.extend(find_invalid_ids(min, max, *split_by));
+                        acc.extend(enumerate_invalid_ids(min, max, *split_by));
                     }
                 }
                 None => {}
@@ -113,7 +117,7 @@ mod tests {
         vec![123, 456],
         vec![1, 1],
     })]
-    fn test_split_number(num: &str, expected: Vec<i64>) {
+    fn test_day2_split_number(num: &str, expected: Vec<i64>) {
         assert_eq!(split_number(num, 2), expected);
     }
 
@@ -158,14 +162,22 @@ mod tests {
         vec![],
         vec![33],
     })]
-    fn test_day_2_find_invalid_ids(range: &str, expected: Vec<i64>) {
+    fn test_day2_enumerate_invalid_ids_by_two(range: &str, expected: Vec<i64>) {
         let parts: Option<(&str, &str)> = range.split_once('-');
         match parts {
             Some((min, max)) => {
-                assert_eq!(find_invalid_ids(min, max, 2), expected);
+                assert_eq!(enumerate_invalid_ids(min, max, 2), expected);
             }
             None => {}
         }
+    }
+
+    #[test]
+    fn test_day2_bug() {
+        assert_eq!(
+            enumerate_invalid_ids("1061119", "1154492", 7),
+            vec![1111111]
+        );
     }
 
     #[test]

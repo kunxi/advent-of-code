@@ -11,6 +11,11 @@ fn split_number(num: &str, split_by: usize) -> Vec<i64> {
         .collect::<Vec<i64>>()
 }
 
+fn computer_factor(l: usize, split_by: usize) -> i64 {
+    let expo: u32 = (l / split_by) as u32;
+    (0..split_by as u32).map(|x| 10_i64.pow(expo * x)).sum()
+}
+
 fn compare(num: i64, min_parts: &Vec<i64>, max_parts: &Vec<i64>) -> bool {
     let mut check_lb = true;
     let mut check_rb = true;
@@ -33,8 +38,7 @@ fn find_invalid_ids(min: &str, max: &str, split_by: usize) -> Vec<i64> {
 
     match (min.len() % split_by, max.len() % split_by) {
         (0, 0) => {
-            let expo: u32 = (min.len() / split_by) as u32;
-            let factor: i64 = (0..split_by as u32).map(|x| 10_i64.pow(expo * x)).sum();
+            let factor: i64 = computer_factor(min.len(), split_by);
             let min_parts = split_number(min, split_by);
             let max_parts = split_number(max, split_by);
 
@@ -53,10 +57,6 @@ fn find_invalid_ids(min: &str, max: &str, split_by: usize) -> Vec<i64> {
         (0, 1) => {
             let size = min.len();
             find_invalid_ids(min, &("9".repeat(size)), split_by)
-        }
-        (1, 0) => {
-            let size = max.len();
-            find_invalid_ids(&(format!("1{}", "0".repeat(size - 1))), max, split_by)
         }
         _ => {
             // Pattern matching cannot handle (split_by - 1, 0)
@@ -100,10 +100,9 @@ pub fn sum_invalid_ids<R: BufRead>(reader: &mut R, part: usize) -> Option<i64> {
 
 #[cfg(test)]
 mod tests {
+    use super::*;
     use parameterized::parameterized;
     use std::io::{BufReader, Cursor};
-
-    use super::*;
 
     #[parameterized(num = {
         "1213",
@@ -116,6 +115,24 @@ mod tests {
     })]
     fn test_split_number(num: &str, expected: Vec<i64>) {
         assert_eq!(split_number(num, 2), expected);
+    }
+
+    #[parameterized(input = {
+        (5, 5),
+        (6, 6),
+        (6, 3),
+        (6, 2),
+        (9, 3),
+    }, expected = {
+        11111,
+        111111,
+        10101,
+        1001,
+        1001001,
+    })]
+    fn test_day2_compute_factor(input: (usize, usize), expected: i64) {
+        let (l, split_by) = input;
+        assert_eq!(computer_factor(l, split_by), expected);
     }
 
     #[parameterized(range = {
@@ -141,7 +158,7 @@ mod tests {
         vec![],
         vec![33],
     })]
-    fn test_find_invalid_ids(range: &str, expected: Vec<i64>) {
+    fn test_day_2_find_invalid_ids(range: &str, expected: Vec<i64>) {
         let parts: Option<(&str, &str)> = range.split_once('-');
         match parts {
             Some((min, max)) => {

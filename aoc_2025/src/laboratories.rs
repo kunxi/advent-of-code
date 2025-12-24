@@ -51,7 +51,7 @@ pub fn count_beams<R: BufRead>(reader: &mut R, part: usize) -> Option<i64> {
                 if c == '^' {
                     match beams.remove(&index) {
                         Some(val) => {
-                            if index - 1 > 0 {
+                            if index >= 1 {
                                 *beams.entry(index - 1).or_insert(0) += val;
                             }
                             if index + 1 < line.len() {
@@ -77,7 +77,7 @@ mod tests {
     use std::path::PathBuf;
 
     #[test]
-    fn test_count_beams_part1() {
+    fn test_day7_count_beams_part1() {
         let mut path = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
         path.push("src/tests/fixtures/day7.txt");
 
@@ -87,7 +87,7 @@ mod tests {
     }
 
     #[test]
-    fn test_count_beams_part2() {
+    fn test_day7p2_count_beams() {
         let mut path = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
         path.push("src/tests/fixtures/day7.txt");
 

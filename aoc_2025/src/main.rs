@@ -7,6 +7,7 @@ pub mod gift_shop;
 pub mod laboratories;
 pub mod lobby;
 pub mod moive_theater;
+pub mod playground;
 pub mod printing_department;
 pub mod secret_entrance;
 pub mod trash_compactor;
@@ -55,7 +56,7 @@ fn main() -> Result<()> {
         "Cafeteria",
         "Trash Compactor",
         "Laboratories",
-        "Day 8",
+        "Playground",
         "Move Theater",
     ];
 
@@ -68,6 +69,7 @@ fn main() -> Result<()> {
         5 => cafeteria::query_segments(&mut reader, part),
         6 => trash_compactor::computer_cephalopod_number(&mut reader, part),
         7 => laboratories::count_beams(&mut reader, part),
+        8 => playground::main(&mut reader, part),
         9 => moive_theater::get_largest_rect(&mut reader, part),
 
         _ => None,

@@ -6,7 +6,16 @@ fn compute_distance(a: &Vec<i64>, b: &Vec<i64>) -> i64 {
     a.iter().zip(b.iter()).map(|(x, y)| (x - y).pow(2)).sum()
 }
 
-fn pick_n_closest_paths(positions: Vec<Vec<i64>>, n: usize) -> i64 {
+pub fn main<R: BufRead>(reader: &mut R, part: usize) -> Option<i64> {
+    let line_iter = reader.lines().map(|x| x.unwrap());
+    let positions: Vec<Vec<i64>> = line_iter
+        .map(|l| {
+            l.split(",")
+                .map(|x| x.parse::<i64>().expect("foo"))
+                .collect()
+        })
+        .collect();
+
     let mut distances = BinaryHeap::new();
 
     for i in 0..positions.len() {
@@ -18,25 +27,32 @@ fn pick_n_closest_paths(positions: Vec<Vec<i64>>, n: usize) -> i64 {
     }
 
     let mut circuits: Vec<HashSet<usize>> = vec![];
-    for _ in 0..n {
+    let mut iter = 0;
+    let mut count = 0;
+    let mut last_pair: (usize, usize);
+    loop {
         match distances.pop() {
             Some((_, i, j)) => {
                 // Rust disallow two mutable operation as the find return the same element.
                 let pi = circuits.iter().position(|c| c.contains(&i));
                 let pj = circuits.iter().position(|c| c.contains(&j));
+                last_pair = (i, j);
 
                 match (pi, pj) {
                     (Some(pi), None) => {
                         circuits[pi].insert(j);
+                        count += 1;
                     }
                     (None, Some(pj)) => {
                         circuits[pj].insert(i);
+                        count += 1;
                     }
                     (None, None) => {
                         let mut s = HashSet::new();
                         s.insert(i);
                         s.insert(j);
                         circuits.push(s);
+                        count += 2;
                     }
                     (Some(pi), Some(pj)) => {
                         if pi != pj {
@@ -47,7 +63,37 @@ fn pick_n_closest_paths(positions: Vec<Vec<i64>>, n: usize) -> i64 {
                     }
                 }
             }
-            None => {}
+            None => {
+                break;
+            }
+        }
+        iter += 1;
+
+        // The predict behavior is determined by the part:
+        // 0 => iter < 10
+        // 1 => iter < 1000
+        // 2 => count <= position.length
+        // We might use Box in the future.
+        match part {
+            0 => {
+                if iter >= 10 {
+                    break;
+                }
+            }
+            1 => {
+                if iter >= 1000 {
+                    break;
+                }
+            }
+            2 => {
+                if count >= positions.len() {
+                    let (i, j) = last_pair;
+                    return Some(positions[i][0] * positions[j][0]);
+                }
+            }
+            _ => {
+                break;
+            }
         }
     }
 
@@ -59,28 +105,14 @@ fn pick_n_closest_paths(positions: Vec<Vec<i64>>, n: usize) -> i64 {
         .filter(|&x| x > 0)
         .for_each(|x| max_heap.push(x));
 
-    (0..3)
-        .map(|_| max_heap.pop().expect("max_heap"))
-        .fold(1, |acc, item| acc * item as i64)
-}
-
-pub fn main<R: BufRead>(reader: &mut R, part: usize) -> Option<i64> {
-    let line_iter = reader.lines().map(|x| x.unwrap());
-    let positions: Vec<Vec<i64>> = line_iter
-        .map(|l| {
-            l.split(",")
-                .map(|x| x.parse::<i64>().expect("foo"))
-                .collect()
-        })
-        .collect();
-
-    let num = match part {
-        0 => 10, // special case for the ut
-        1 => 1000,
-        _ => 0,
-    };
-
-    Some(pick_n_closest_paths(positions, num))
+    if part < 2 {
+        let result = (0..3)
+            .map(|_| max_heap.pop().expect("max_heap"))
+            .fold(1, |acc, item| acc * item as i64);
+        return Some(result);
+    } else {
+        None
+    }
 }
 
 #[cfg(test)]
@@ -100,5 +132,12 @@ mod tests {
         let data = include_str!("tests/fixtures/day8.txt");
         let mut reader: BufReader<Cursor<&str>> = BufReader::new(Cursor::new(data));
         assert_eq!(main(&mut reader, 0).unwrap(), 40);
+    }
+
+    #[test]
+    fn test_day8_p2() {
+        let data = include_str!("tests/fixtures/day8.txt");
+        let mut reader: BufReader<Cursor<&str>> = BufReader::new(Cursor::new(data));
+        assert_eq!(main(&mut reader, 2).unwrap(), 25272);
     }
 }

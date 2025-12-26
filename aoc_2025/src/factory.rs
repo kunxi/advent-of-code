@@ -19,14 +19,40 @@ fn parse_button(s: &str) -> u32 {
         .fold(0, |acc, x| acc + 2_u32.pow(x))
 }
 
-fn parse_buttons(s: &str) -> Vec<u32> {
-    s.split(" ").map(parse_button).collect()
-}
-
 fn parse(input: &str) -> (u32, Vec<u32>) {
     let (pattern, rem) = input.split_once(" ").unwrap();
     let (buttons, _) = rem.rsplit_once(" ").unwrap();
-    (parse_lights(pattern), parse_buttons(buttons))
+    (
+        parse_lights(pattern),
+        buttons.split(" ").map(parse_button).collect(),
+    )
+}
+
+fn parse_voltage(s: &str) -> Vec<u32> {
+    s[1..s.len() - 1]
+        .split(",")
+        .map(|x| x.parse::<u32>().unwrap())
+        .collect()
+}
+
+fn parse_button2(s: &str, size: usize) -> Vec<u32> {
+    let mut v = vec![0; size];
+    s[1..s.len() - 1]
+        .split(",")
+        .map(|x| x.parse::<usize>().unwrap())
+        .for_each(|x| v[x] = 1);
+    v
+}
+
+fn parse2(input: &str) -> (Vec<Vec<u32>>, Vec<u32>) {
+    let (_, rem) = input.split_once(" ").unwrap();
+    let (buttons, voltages) = rem.rsplit_once(" ").unwrap();
+    let volts = parse_voltage(voltages);
+    let buts = buttons
+        .split(" ")
+        .map(|x| parse_button2(x, volts.len()))
+        .collect();
+    (buts, volts)
 }
 
 fn solve(light: u32, buttons: Vec<u32>) -> usize {
@@ -42,16 +68,21 @@ fn solve(light: u32, buttons: Vec<u32>) -> usize {
     panic!()
 }
 
-pub fn main<R: BufRead>(reader: &mut R, _part: usize) -> Option<i64> {
+pub fn main<R: BufRead>(reader: &mut R, part: usize) -> Option<i64> {
     let line_iter = reader.lines().map(|x| x.unwrap());
-    Some(
-        line_iter
-            .map(|line| {
-                let (light, buttons) = parse(&line);
-                solve(light, buttons) as i64
-            })
-            .sum(),
-    )
+    if part == 1 {
+        Some(
+            line_iter
+                .map(|line| {
+                    let (light, buttons) = parse(&line);
+                    solve(light, buttons) as i64
+                })
+                .sum(),
+        )
+    } else {
+        // part 2
+        None
+    }
 }
 
 #[cfg(test)]
@@ -70,6 +101,17 @@ mod tests {
     })]
     fn test_day10_parse_lights(pattern: &str, expected: u32) {
         assert_eq!(parse_lights(pattern), expected);
+    }
+
+    #[parameterized(input = {
+        "(1,3)",
+        "(3)",
+    }, expected = {
+        vec![0, 1, 0, 1],
+        vec![0, 0, 0, 1]
+    })]
+    fn test_day10_parse_button2(input: &str, expected: Vec<u32>) {
+        assert_eq!(parse_button2(input, 4), expected);
     }
 
     #[parameterized(input = {
@@ -94,6 +136,22 @@ mod tests {
     })]
     fn test_day10_parse(line: &str, expected: (u32, Vec<u32>)) {
         assert_eq!(parse(line), expected);
+    }
+
+    #[parameterized(line = {
+        "[.##.] (3) (1,3) (2) (2,3) (0,2) (0,1) {3,5,4,7}",
+    }, expected = {
+        (vec![
+            vec![0, 0, 0, 1],
+            vec![0, 1, 0, 1],
+            vec![0, 0, 1, 0],
+            vec![0, 0, 1, 1],
+            vec![1, 0, 1, 0],
+            vec![1, 1, 0, 0]],
+        vec![3, 5, 4, 7]),
+    })]
+    fn test_day10_parse2(line: &str, expected: (Vec<Vec<u32>>, Vec<u32>)) {
+        assert_eq!(parse2(line), expected);
     }
 
     #[parameterized(line = {

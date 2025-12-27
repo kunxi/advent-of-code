@@ -68,6 +68,10 @@ fn solve(light: u32, buttons: Vec<u32>) -> usize {
     panic!()
 }
 
+fn solve2(voltage: Vec<u32>, buttons: Vec<Vec<u32>>) -> usize {
+    0
+}
+
 pub fn main<R: BufRead>(reader: &mut R, part: usize) -> Option<i64> {
     let line_iter = reader.lines().map(|x| x.unwrap());
     if part == 1 {
@@ -166,5 +170,15 @@ mod tests {
     fn test_day10_solve(line: &str, expected: usize) {
         let (light, buttons) = parse(line);
         assert_eq!(solve(light, buttons), expected);
+    }
+
+    #[parameterized(line = {
+        "[.##.] (3) (1,3) (2) (2,3) (0,2) (0,1) {3,5,4,7}",
+    }, expected = {
+        10,
+    })]
+    fn test_day10_solve2(line: &str, expected: usize) {
+        let (buttons, voltages) = parse2(line);
+        assert_eq!(solve2(voltages, buttons), expected);
     }
 }

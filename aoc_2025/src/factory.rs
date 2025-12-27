@@ -35,16 +35,14 @@ fn parse_voltage(s: &str) -> Vec<u32> {
         .collect()
 }
 
-fn parse_button2(s: &str, size: usize) -> Vec<u32> {
-    let mut v = vec![0; size];
+fn parse_button2(s: &str, size: usize) -> Vec<usize> {
     s[1..s.len() - 1]
         .split(",")
         .map(|x| x.parse::<usize>().unwrap())
-        .for_each(|x| v[x] = 1);
-    v
+        .collect()
 }
 
-fn parse2(input: &str) -> (Vec<Vec<u32>>, Vec<u32>) {
+fn parse2(input: &str) -> (Vec<Vec<usize>>, Vec<u32>) {
     let (_, rem) = input.split_once(" ").unwrap();
     let (buttons, voltages) = rem.rsplit_once(" ").unwrap();
     let volts = parse_voltage(voltages);
@@ -68,8 +66,47 @@ fn solve(light: u32, buttons: Vec<u32>) -> usize {
     panic!()
 }
 
-fn solve2(voltage: Vec<u32>, buttons: Vec<Vec<u32>>) -> usize {
-    0
+fn solve2(voltages: &mut Vec<u32>, buttons: &mut Vec<Vec<usize>>) -> usize {
+    // The data is guaranteed to work, so maybe we can use greedy?
+    // It starts from the longest, also lowest index button, rewind if it does not work.
+    let mut stack: Vec<(usize, u32)> = vec![];
+    buttons.sort_by(|b, a| a.len().cmp(&b.len()));
+    println!("{:?}", buttons);
+
+    let mut cursor = 0;
+
+    loop {
+        match buttons.get(cursor) {
+            Some(switches) => {
+                let min = switches.iter().map(|it| voltages[*it]).min().unwrap();
+                if min > 0 {
+                    switches.iter().for_each(|&it| voltages[it] -= min);
+                    stack.push((cursor, min));
+                } else {
+                    cursor += 1;
+                }
+            }
+            None => {
+                // Rewind!
+                loop {
+                    let (cur, count) = stack.pop().unwrap();
+                    let switches = &buttons[cur];
+                    switches.iter().for_each(|&it| voltages[it] += 1);
+                    if count > 1 {
+                        stack.push((cur, count - 1));
+                        cursor = cur;
+                        break;
+                    }
+                }
+            }
+        }
+        println!("cursor={cursor}, stack={stack:?}");
+        // dbg!(&voltages);
+        if voltages.iter().all(|&it| it == 0) {
+            break;
+        }
+    }
+    stack.len()
 }
 
 pub fn main<R: BufRead>(reader: &mut R, part: usize) -> Option<i64> {
@@ -85,7 +122,14 @@ pub fn main<R: BufRead>(reader: &mut R, part: usize) -> Option<i64> {
         )
     } else {
         // part 2
-        None
+        Some(
+            line_iter
+                .map(|line| {
+                    let (mut buttons, mut voltages) = parse2(&line);
+                    solve2(&mut voltages, &mut buttons) as i64
+                })
+                .sum(),
+        )
     }
 }
 
@@ -111,10 +155,10 @@ mod tests {
         "(1,3)",
         "(3)",
     }, expected = {
-        vec![0, 1, 0, 1],
-        vec![0, 0, 0, 1]
+        vec![1, 3],
+        vec![3],
     })]
-    fn test_day10_parse_button2(input: &str, expected: Vec<u32>) {
+    fn test_day10_parse_button2(input: &str, expected: Vec<usize>) {
         assert_eq!(parse_button2(input, 4), expected);
     }
 
@@ -146,15 +190,15 @@ mod tests {
         "[.##.] (3) (1,3) (2) (2,3) (0,2) (0,1) {3,5,4,7}",
     }, expected = {
         (vec![
-            vec![0, 0, 0, 1],
-            vec![0, 1, 0, 1],
-            vec![0, 0, 1, 0],
-            vec![0, 0, 1, 1],
-            vec![1, 0, 1, 0],
-            vec![1, 1, 0, 0]],
+            vec![3],
+            vec![1, 3],
+            vec![2],
+            vec![2, 3],
+            vec![0, 2],
+            vec![0, 1]],
         vec![3, 5, 4, 7]),
     })]
-    fn test_day10_parse2(line: &str, expected: (Vec<Vec<u32>>, Vec<u32>)) {
+    fn test_day10_parse2(line: &str, expected: (Vec<Vec<usize>>, Vec<u32>)) {
         assert_eq!(parse2(line), expected);
     }
 
@@ -174,11 +218,15 @@ mod tests {
 
     #[parameterized(line = {
         "[.##.] (3) (1,3) (2) (2,3) (0,2) (0,1) {3,5,4,7}",
+        "[...#.] (0,2,3,4) (2,3) (0,4) (0,1,2) (1,2,3,4) {7,5,12,7,2}",
+        "[.###.#] (0,1,2,3,4) (0,3,4) (0,1,2,4,5) (1,2) {10,11,11,5,10,5}",
     }, expected = {
         10,
+        12,
+        11,
     })]
     fn test_day10_solve2(line: &str, expected: usize) {
-        let (buttons, voltages) = parse2(line);
-        assert_eq!(solve2(voltages, buttons), expected);
+        let (mut buttons, mut voltages) = parse2(line);
+        assert_eq!(solve2(&mut voltages, &mut buttons), expected);
     }
 }

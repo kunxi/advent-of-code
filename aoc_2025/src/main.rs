@@ -3,6 +3,7 @@ use std::fs::File;
 use std::io::{BufReader, Result};
 
 pub mod cafeteria;
+pub mod factory;
 pub mod gift_shop;
 pub mod laboratories;
 pub mod lobby;
@@ -58,6 +59,7 @@ fn main() -> Result<()> {
         "Laboratories",
         "Playground",
         "Move Theater",
+        "Factory",
     ];
 
     println!("--- Day {} {} {}---", args.day, titles[args.day], suffix);
@@ -71,6 +73,7 @@ fn main() -> Result<()> {
         7 => laboratories::count_beams(&mut reader, part),
         8 => playground::main(&mut reader, part),
         9 => moive_theater::get_largest_rect(&mut reader, part),
+        10 => factory::main(&mut reader, part),
 
         _ => None,
     };

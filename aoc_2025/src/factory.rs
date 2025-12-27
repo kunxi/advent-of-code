@@ -100,7 +100,7 @@ fn solve2(voltages: &mut Vec<u32>, buttons: &mut Vec<Vec<usize>>) -> usize {
                 }
             }
         }
-        println!("cursor={cursor}, stack={stack:?}");
+        // println!("cursor={cursor}, stack={stack:?}");
         // dbg!(&voltages);
         if voltages.iter().all(|&it| it == 0) {
             break;

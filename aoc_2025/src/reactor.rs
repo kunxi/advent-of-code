@@ -11,7 +11,7 @@ pub fn find_path<R: BufRead>(reader: &mut R, part: usize) -> Option<i64> {
         graph.insert(source.to_string(), targets);
     }
     if part == 1 {
-        return Some(count_paths(&graph, "fft", "dac") as i64);
+        return Some(count_paths(&graph, "you", "out") as i64);
     } else {
         // We are cheating here:
         // dac -> out is determined

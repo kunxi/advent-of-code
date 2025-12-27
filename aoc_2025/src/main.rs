@@ -10,6 +10,7 @@ pub mod lobby;
 pub mod moive_theater;
 pub mod playground;
 pub mod printing_department;
+pub mod reactor;
 pub mod secret_entrance;
 pub mod trash_compactor;
 
@@ -60,6 +61,7 @@ fn main() -> Result<()> {
         "Playground",
         "Move Theater",
         "Factory",
+        "Reactor",
     ];
 
     println!("--- Day {} {} {}---", args.day, titles[args.day], suffix);
@@ -74,6 +76,7 @@ fn main() -> Result<()> {
         8 => playground::main(&mut reader, part),
         9 => moive_theater::get_largest_rect(&mut reader, part),
         10 => factory::main(&mut reader, part),
+        11 => reactor::find_path(&mut reader, part),
 
         _ => None,
     };

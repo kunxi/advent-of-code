@@ -1,13 +1,15 @@
 use counter::Counter;
-use std::io::BufRead;
 
-pub fn main<R: BufRead>(reader: &mut R, part: usize) -> Option<i64> {
+pub fn main<I>(lines: I, part: usize) -> Option<i64>
+where
+    I: IntoIterator,
+    I::Item: AsRef<str>,
+{
     let mut left = vec![];
     let mut right = vec![];
 
-    let line_iter = reader.lines().map(|l| l.unwrap());
-    for line in line_iter {
-        let data: Vec<&str> = line.split_whitespace().collect();
+    for line in lines {
+        let data: Vec<&str> = line.as_ref().split_whitespace().collect();
         left.push(data[0].parse::<i64>().unwrap());
         right.push(data[1].parse::<i64>().unwrap());
     }
@@ -32,27 +34,36 @@ pub fn main<R: BufRead>(reader: &mut R, part: usize) -> Option<i64> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::fs::File;
-    use std::io::BufReader;
-    use std::path::PathBuf;
+
+    struct TestContext {
+        lines: Vec<String>,
+    }
+
+    fn setup() -> TestContext {
+        TestContext {
+            lines: "
+                    3   4
+                    4   3
+                    2   5
+                    1   3
+                    3   9
+                    3   3"
+                .split("\n")
+                .filter(|x| !x.is_empty())
+                .map(|x| x.trim().to_string())
+                .collect(),
+        }
+    }
 
     #[test]
     fn test_day1() {
-        let mut path = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-        path.push("src/tests/fixtures/day1.txt");
-
-        let file = File::open(path).unwrap();
-        let mut reader = BufReader::new(file);
-        assert_eq!(main(&mut reader, 1), Some(11));
+        let ctx = setup();
+        assert_eq!(main(ctx.lines.iter(), 1), Some(11));
     }
 
     #[test]
     fn test_day1_part2() {
-        let mut path = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-        path.push("src/tests/fixtures/day1.txt");
-
-        let file = File::open(path).unwrap();
-        let mut reader = BufReader::new(file);
-        assert_eq!(main(&mut reader, 2), Some(31));
+        let ctx = setup();
+        assert_eq!(main(ctx.lines.iter(), 2), Some(31));
     }
 }

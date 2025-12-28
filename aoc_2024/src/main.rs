@@ -1,5 +1,5 @@
 use std::fs::File;
-use std::io::{BufReader, Result};
+use std::io::{BufRead, BufReader, Result};
 
 pub mod historian_hysteria;
 
@@ -23,7 +23,8 @@ struct Args {
 fn main() -> Result<()> {
     let args: Args = argh::from_env();
     let file = File::open(args.filename)?;
-    let mut reader = BufReader::new(file);
+    let reader = BufReader::new(file);
+    let lines = reader.lines().map(|x| x.unwrap());
 
     // All dayN implementation accepts a file, and uses BufReader
     // to facilitate the testing.
@@ -40,7 +41,7 @@ fn main() -> Result<()> {
 
     println!("--- Day {} {} {}---", args.day, titles[args.day], suffix);
     let result: Option<i64> = match args.day {
-        1 => historian_hysteria::main(&mut reader, part),
+        1 => historian_hysteria::main(lines, part),
         _ => None,
     };
 

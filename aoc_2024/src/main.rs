@@ -2,6 +2,7 @@ use std::fs::File;
 use std::io::{BufRead, BufReader, Result};
 
 pub mod historian_hysteria;
+pub mod red_nosed_reports;
 
 use argh::FromArgs;
 
@@ -37,11 +38,12 @@ fn main() -> Result<()> {
         None => 1,
     };
 
-    let titles = ["placeholder", "Historian Hysteria"];
+    let titles = ["placeholder", "Historian Hysteria", "Red-Nosed Reports"];
 
     println!("--- Day {} {} {}---", args.day, titles[args.day], suffix);
     let result: Option<i64> = match args.day {
         1 => historian_hysteria::main(lines, part),
+        2 => red_nosed_reports::main(lines, part),
         _ => None,
     };
 

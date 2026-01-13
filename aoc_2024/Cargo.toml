@@ -6,3 +6,4 @@ edition = "2024"
 [dependencies]
 argh = "0.1.13"
 counter = "0.7.0"
+regex = "1.12.2"

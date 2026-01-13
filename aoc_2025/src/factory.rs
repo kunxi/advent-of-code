@@ -69,6 +69,7 @@ fn solve(light: u32, buttons: Vec<u32>) -> usize {
 fn solve2(voltages: &mut Vec<u32>, buttons: &mut Vec<Vec<usize>>) -> usize {
     // The data is guaranteed to work, so maybe we can use greedy?
     // It starts from the longest, also lowest index button, rewind if it does not work.
+    // This is a constraint problem.
     let mut stack: Vec<(usize, u32)> = vec![];
     buttons.sort_by(|b, a| a.len().cmp(&b.len()));
     println!("{:?}", buttons);

@@ -3,6 +3,7 @@ use std::io::{BufRead, BufReader, Result};
 
 pub mod historian_hysteria;
 pub mod mull_it_over;
+pub mod print_queue;
 
 use argh::FromArgs;
 
@@ -38,12 +39,20 @@ fn main() -> Result<()> {
         None => 1,
     };
 
-    let titles = ["placeholder", "Historian Hysteria", "Day2", "Mull it over"];
+    let titles = [
+        "placeholder",
+        "Historian Hysteria",
+        "Day2",
+        "Mull it over",
+        "Ceres Search",
+        "Print Queue",
+    ];
 
     println!("--- Day {} {} {}---", args.day, titles[args.day], suffix);
     let result: Option<i64> = match args.day {
         1 => historian_hysteria::main(lines, part),
         3 => mull_it_over::main(lines, part),
+        5 => print_queue::main(lines, part),
         _ => None,
     };
 

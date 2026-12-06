@@ -62,22 +62,19 @@ pub fn get_password<R: BufRead>(reader: &mut R, part: usize) -> Option<i64> {
 
 #[cfg(test)]
 mod tests {
-    use std::io::{BufReader, Cursor};
+    use super::get_password;
+    use crate::common;
     use test_log::test;
-
-    use crate::secret_entrance::get_password;
 
     #[test]
     fn test_day1() {
-        let data = include_str!("tests/fixtures/day1.txt");
-        let mut reader: BufReader<Cursor<&str>> = BufReader::new(Cursor::new(data));
+        let mut reader = common::load_fixture("tests/fixtures/2025/day1.txt");
         assert_eq!(get_password(&mut reader, 1).unwrap(), 3);
     }
 
     #[test]
     fn test_day1_part2() {
-        let data = include_str!("tests/fixtures/day1.txt");
-        let mut reader: BufReader<Cursor<&str>> = BufReader::new(Cursor::new(data));
+        let mut reader = common::load_fixture("tests/fixtures/2025/day1.txt");
         assert_eq!(get_password(&mut reader, 2).unwrap(), 6);
     }
 }

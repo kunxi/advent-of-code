@@ -72,27 +72,17 @@ pub fn count_beams<R: BufRead>(reader: &mut R, part: usize) -> Option<i64> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::fs::File;
-    use std::io::BufReader;
-    use std::path::PathBuf;
+    use crate::common;
 
     #[test]
     fn test_day7_count_beams_part1() {
-        let mut path = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-        path.push("src/tests/fixtures/day7.txt");
-
-        let file = File::open(path).unwrap();
-        let mut reader = BufReader::new(file);
+        let mut reader = common::load_fixture("tests/fixtures/2025/day7.txt");
         assert_eq!(count_beams(&mut reader, 1), Some(21));
     }
 
     #[test]
     fn test_day7p2_count_beams() {
-        let mut path = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-        path.push("src/tests/fixtures/day7.txt");
-
-        let file = File::open(path).unwrap();
-        let mut reader = BufReader::new(file);
+        let mut reader = common::load_fixture("tests/fixtures/2025/day7.txt");
         assert_eq!(count_beams(&mut reader, 2), Some(40));
     }
 }

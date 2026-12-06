@@ -1,20 +1,11 @@
+use argh::FromArgs;
 use env_logger;
 use std::fs::File;
 use std::io::{BufReader, Result};
 
-pub mod cafeteria;
-pub mod factory;
-pub mod gift_shop;
-pub mod laboratories;
-pub mod lobby;
-pub mod moive_theater;
-pub mod playground;
-pub mod printing_department;
-pub mod reactor;
-pub mod secret_entrance;
-pub mod trash_compactor;
-
-use argh::FromArgs;
+mod aoc2025;
+#[cfg(test)]
+mod common;
 
 #[derive(FromArgs)]
 /// Solve the puzzle!
@@ -66,17 +57,17 @@ fn main() -> Result<()> {
 
     println!("--- Day {} {} {}---", args.day, titles[args.day], suffix);
     let result: Option<i64> = match args.day {
-        1 => secret_entrance::get_password(&mut reader, part),
-        2 => gift_shop::sum_invalid_ids(&mut reader, part),
-        3 => lobby::max_voltage(&mut reader, part),
-        4 => printing_department::count_rolls(&mut reader, part),
-        5 => cafeteria::query_segments(&mut reader, part),
-        6 => trash_compactor::computer_cephalopod_number(&mut reader, part),
-        7 => laboratories::count_beams(&mut reader, part),
-        8 => playground::main(&mut reader, part),
-        9 => moive_theater::get_largest_rect(&mut reader, part),
-        10 => factory::main(&mut reader, part),
-        11 => reactor::find_path(&mut reader, part),
+        1 => aoc2025::secret_entrance::get_password(&mut reader, part),
+        2 => aoc2025::gift_shop::sum_invalid_ids(&mut reader, part),
+        3 => aoc2025::lobby::max_voltage(&mut reader, part),
+        4 => aoc2025::printing_department::count_rolls(&mut reader, part),
+        5 => aoc2025::cafeteria::query_segments(&mut reader, part),
+        6 => aoc2025::trash_compactor::computer_cephalopod_number(&mut reader, part),
+        7 => aoc2025::laboratories::count_beams(&mut reader, part),
+        8 => aoc2025::playground::main(&mut reader, part),
+        9 => aoc2025::moive_theater::get_largest_rect(&mut reader, part),
+        10 => aoc2025::factory::main(&mut reader, part),
+        11 => aoc2025::reactor::find_path(&mut reader, part),
 
         _ => None,
     };

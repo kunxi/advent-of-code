@@ -24,7 +24,7 @@ pub fn k_common_product<R: BufRead>(reader: &mut R, part: usize) -> Option<i64> 
         return Some(
             iter::from_fn(|| max_heap.pop())
                 .take(3)
-                .map(|(&v, &k)| k)
+                .map(|(_, &k)| k)
                 .product(),
         );
     } else {

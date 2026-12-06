@@ -68,6 +68,8 @@ fn main() -> Result<()> {
             (2025, 11) => ("Reactor", aoc2025::reactor::find_path),
             // 2026
             (2026, 1) => ("Dusty Shed", aoc2026::dusty_shed::k_common_product),
+            (2026, 2) => ("Fulminating Farmland", aoc2026::fulminating_farmland::walk),
+
             _ => {
                 println!("Please specify a legit dayN.");
                 return Ok(());

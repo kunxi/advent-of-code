@@ -1,4 +1,4 @@
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 use std::io::BufRead;
 
 pub fn find_path<R: BufRead>(reader: &mut R, part: usize) -> Option<i64> {

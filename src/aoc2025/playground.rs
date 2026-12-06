@@ -118,7 +118,7 @@ pub fn main<R: BufRead>(reader: &mut R, part: usize) -> Option<i64> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::io::{BufReader, Cursor};
+    use crate::common;
 
     #[test]
     fn test_day8_distance() {
@@ -129,15 +129,13 @@ mod tests {
 
     #[test]
     fn test_day8() {
-        let data = include_str!("tests/fixtures/day8.txt");
-        let mut reader: BufReader<Cursor<&str>> = BufReader::new(Cursor::new(data));
+        let mut reader = common::load_fixture("tests/fixtures/2025/day8.txt");
         assert_eq!(main(&mut reader, 0).unwrap(), 40);
     }
 
     #[test]
     fn test_day8_p2() {
-        let data = include_str!("tests/fixtures/day8.txt");
-        let mut reader: BufReader<Cursor<&str>> = BufReader::new(Cursor::new(data));
+        let mut reader = common::load_fixture("tests/fixtures/2025/day8.txt");
         assert_eq!(main(&mut reader, 2).unwrap(), 25272);
     }
 }

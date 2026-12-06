@@ -1,0 +1,83 @@
+use argh::FromArgs;
+use env_logger;
+use std::fs::File;
+use std::io::{BufReader, Result};
+
+mod aoc2025;
+#[cfg(test)]
+mod common;
+
+#[derive(FromArgs)]
+/// Solve the puzzle!
+struct Args {
+    /// the puzzle of dayN
+    #[argh(option, short = 'd')]
+    day: usize,
+
+    /// the puzzle year (defaults to the YEAR environment variable)
+    #[argh(option, short = 'y')]
+    year: Option<String>,
+
+    #[argh(positional)]
+    filename: String,
+
+    /// an optional part for multi-part day
+    #[argh(option, short = 'p')]
+    part: Option<usize>,
+}
+
+fn main() -> Result<()> {
+    env_logger::init();
+
+    let args: Args = argh::from_env();
+    let year = args
+        .year
+        .or_else(|| std::env::var("YEAR").ok())
+        .expect("specify the year with -y or the YEAR environment variable")
+        .parse::<usize>()
+        .expect("year must be a valid usize");
+    let file = File::open(args.filename)?;
+    let mut reader = BufReader::new(file);
+
+    // All dayN implementation accepts a file, and uses BufReader
+    // to facilitate the testing.
+    let (part, suffix) = match args.part {
+        Some(value) => (value, format!("Part {} ", value)),
+        None => (1, "Part 1 ".to_string()),
+    };
+
+    let (title, solver): (&str, fn(&mut BufReader<File>, usize) -> Option<i64>) =
+        match (year, args.day) {
+            (2025, 1) => ("Secret Entrance", aoc2025::secret_entrance::get_password),
+            (2025, 2) => ("Gift Shop", aoc2025::gift_shop::sum_invalid_ids),
+            (2025, 3) => ("Lobby", aoc2025::lobby::max_voltage),
+            (2025, 4) => (
+                "Printing Department",
+                aoc2025::printing_department::count_rolls,
+            ),
+            (2025, 5) => ("Cafeteria", aoc2025::cafeteria::query_segments),
+            (2025, 6) => (
+                "Trash Compactor",
+                aoc2025::trash_compactor::computer_cephalopod_number,
+            ),
+            (2025, 7) => ("Laboratories", aoc2025::laboratories::count_beams),
+            (2025, 8) => ("Playground", aoc2025::playground::main),
+            (2025, 9) => ("Move Theater", aoc2025::moive_theater::get_largest_rect),
+            (2025, 10) => ("Factory", aoc2025::factory::main),
+            (2025, 11) => ("Reactor", aoc2025::reactor::find_path),
+            _ => {
+                println!("Please specify a legit dayN.");
+                return Ok(());
+            }
+        };
+
+    println!("--- Day {} {} {}---", args.day, title, suffix);
+    let result = solver(&mut reader, part);
+
+    match result {
+        Some(value) => println!("The result is {value}"),
+        None => println!("Please specify a legit dayN."),
+    }
+
+    Ok(())
+}

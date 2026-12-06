@@ -116,27 +116,17 @@ pub fn computer_cephalopod_number<R: BufRead>(reader: &mut R, part: usize) -> Op
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::fs::File;
-    use std::io::BufReader;
-    use std::path::PathBuf;
+    use crate::common;
 
     #[test]
     fn test_compute_preemptively() {
-        let mut path = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-        path.push("src/tests/fixtures/day6.txt");
-
-        let file = File::open(path).unwrap();
-        let mut reader = BufReader::new(file);
+        let mut reader = common::load_fixture("tests/fixtures/2025/day6.txt");
         assert_eq!(compute_preemptively(&mut reader), Some(4277556));
     }
 
     #[test]
     fn test_compute_rtl() {
-        let mut path = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-        path.push("src/tests/fixtures/day6.txt");
-
-        let file = File::open(path).unwrap();
-        let mut reader = BufReader::new(file);
+        let mut reader = common::load_fixture("tests/fixtures/2025/day6.txt");
         assert_eq!(compute_rtl(&mut reader), Some(3263827));
     }
 }

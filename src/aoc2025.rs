@@ -1,0 +1,11 @@
+pub mod cafeteria;
+pub mod factory;
+pub mod gift_shop;
+pub mod laboratories;
+pub mod lobby;
+pub mod moive_theater;
+pub mod playground;
+pub mod printing_department;
+pub mod reactor;
+pub mod secret_entrance;
+pub mod trash_compactor;

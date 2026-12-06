@@ -105,8 +105,8 @@ pub fn sum_invalid_ids<R: BufRead>(reader: &mut R, part: usize) -> Option<i64> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::common;
     use parameterized::parameterized;
-    use std::io::{BufReader, Cursor};
 
     #[parameterized(num = {
         "1213",
@@ -182,15 +182,15 @@ mod tests {
 
     #[test]
     fn test_day2() {
-        let data = include_str!("tests/fixtures/day2.txt");
-        let mut reader: BufReader<Cursor<&str>> = BufReader::new(Cursor::new(data));
+        let mut reader = common::load_fixture("tests/fixtures/2025/day2.txt");
+
         assert_eq!(sum_invalid_ids(&mut reader, 1).unwrap(), 1227775554);
     }
 
     #[test]
     fn test_day2_part2() {
-        let data = include_str!("tests/fixtures/day2.txt");
-        let mut reader: BufReader<Cursor<&str>> = BufReader::new(Cursor::new(data));
+        let mut reader = common::load_fixture("tests/fixtures/2025/day2.txt");
+
         assert_eq!(sum_invalid_ids(&mut reader, 2).unwrap(), 4174379265);
     }
 }

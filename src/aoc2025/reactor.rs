@@ -99,19 +99,17 @@ fn count_paths_with_components(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::io::{BufReader, Cursor};
+    use crate::common;
 
     #[test]
     fn test_day11() {
-        let data = include_str!("tests/fixtures/day11.txt");
-        let mut reader: BufReader<Cursor<&str>> = BufReader::new(Cursor::new(data));
+        let mut reader = common::load_fixture("tests/fixtures/2025/day11.txt");
         assert_eq!(find_path(&mut reader, 1).unwrap(), 5);
     }
 
     #[test]
     fn test_day11p2() {
-        let data = include_str!("tests/fixtures/day11p2.txt");
-        let mut reader: BufReader<Cursor<&str>> = BufReader::new(Cursor::new(data));
+        let mut reader = common::load_fixture("tests/fixtures/2025/day11p2.txt");
         assert_eq!(find_path(&mut reader, 2).unwrap(), 2);
     }
 }

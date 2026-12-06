@@ -4,6 +4,7 @@ use std::fs::File;
 use std::io::{BufReader, Result};
 
 mod aoc2025;
+mod aoc2026;
 #[cfg(test)]
 mod common;
 
@@ -65,6 +66,8 @@ fn main() -> Result<()> {
             (2025, 9) => ("Move Theater", aoc2025::moive_theater::get_largest_rect),
             (2025, 10) => ("Factory", aoc2025::factory::main),
             (2025, 11) => ("Reactor", aoc2025::reactor::find_path),
+            // 2026
+            (2026, 1) => ("Dusty Shed", aoc2026::dusty_shed::k_common_product),
             _ => {
                 println!("Please specify a legit dayN.");
                 return Ok(());

@@ -3,6 +3,7 @@ use std::{collections::HashSet, io::BufRead};
 
 fn count(barcode: &str) -> i64 {
     let set = HashSet::<_>::from_iter(barcode.chars());
+    // The minimum instruction is the number of unique colors, excluding '?'
     let min_ops = max(1, set.len() - (if set.contains(&'?') { 1 } else { 0 }));
 
     for ops in min_ops..=barcode.len() {
@@ -28,11 +29,16 @@ fn count(barcode: &str) -> i64 {
 }
 
 pub fn print<R: BufRead>(reader: &mut R, part: usize) -> Option<i64> {
-    // The minimum instruction is the number of unique colors
     if part == 1 {
         return Some(reader.lines().map(|x| x.unwrap()).map(|x| count(&x)).sum());
     } else {
-        return Some(1);
+        // Drop the newline
+        let barcode = reader
+            .lines()
+            .map(|x| x.unwrap())
+            .collect::<Vec<_>>()
+            .join("");
+        return Some(count(&barcode));
     }
 }
 
@@ -61,5 +67,13 @@ mod tests {
     fn test_2026d4p1() {
         let mut reader = common::load_fixture("tests/fixtures/2026/day4.txt");
         assert_eq!(print(&mut reader, 1).unwrap(), 16);
+    }
+
+    #[test]
+    fn test_2026d4p2() {
+        assert_eq!(
+            count("rro???g?g?????r???????g???yy?v?o???vb?g???y??v?or????r?o????????r??v?r"),
+            16
+        );
     }
 }

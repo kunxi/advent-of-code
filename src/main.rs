@@ -70,6 +70,7 @@ fn main() -> Result<()> {
             (2026, 1) => ("Dusty Shed", aoc2026::dusty_shed::k_common_product),
             (2026, 2) => ("Fulminating Farmland", aoc2026::fulminating_farmland::walk),
             (2026, 3) => ("Foggy Forest", aoc2026::foggy_forest::count),
+            (2026, 4) => ("Perilous Pier", aoc2026::perilous_pier::print),
 
             _ => {
                 println!("Please specify a legit dayN.");

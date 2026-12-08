@@ -22,6 +22,12 @@ fn repl(pattern: i64, repl: i64) -> Box<dyn Fn(i64) -> i64> {
         let mut acc = 0;
         let mut val = n;
         let mut factor = 1;
+
+        // Special case: pattern = 0
+        if val == 0 && pattern == 0 {
+            return repl;
+        }
+
         while val > 0 {
             let reminder = val % 10;
             val = val / 10;
@@ -130,6 +136,17 @@ mod tests {
     })]
     fn test_2026d5_repl3_to_0(n: i64, expected: i64) {
         let op = repl(3, 0);
+        assert_eq!(op(n), expected)
+    }
+
+    // [0->9]
+    #[parameterized(n={
+        1, 12, 10, 0, 101
+    }, expected={
+        1, 12, 19, 9, 191
+    })]
+    fn test_2026d5_repl0_to_9(n: i64, expected: i64) {
+        let op = repl(0, 9);
         assert_eq!(op(n), expected)
     }
 

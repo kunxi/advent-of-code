@@ -8,6 +8,7 @@ argh = "0.1.13"
 env_logger = "0.11.8"
 itertools = "0.14.0"
 log = "0.4.29"
+regex = "1.13.2"
 
 [dev-dependencies]
 parameterized = "2.1.0"

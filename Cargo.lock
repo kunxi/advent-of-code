@@ -70,6 +70,7 @@ dependencies = [
  "itertools",
  "log",
  "parameterized",
+ "regex",
  "test-log",
 ]
 

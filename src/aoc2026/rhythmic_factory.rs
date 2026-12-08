@@ -1,4 +1,5 @@
 use regex::Regex;
+use std::collections::VecDeque;
 use std::{
     collections::HashSet,
     io::{self, BufRead},
@@ -74,19 +75,37 @@ fn parse(tokens: Vec<&str>) -> Vec<Box<dyn Fn(i64) -> i64>> {
         .collect();
 }
 
-pub fn numbers<R: BufRead>(reader: &mut R, _part: usize) -> Option<i64> {
+pub fn numbers<R: BufRead>(reader: &mut R, part: usize) -> Option<i64> {
     let input = io::read_to_string(reader).unwrap();
     let ops = parse(tokenize(&input));
     // Distinct values from applying 1, 2, or 3 ops in sequence to 0
     let mut set: HashSet<i64> = HashSet::new();
-    for op1 in &ops {
-        let v1 = op1(0);
-        set.insert(v1);
-        for op2 in &ops {
-            let v2 = op2(v1);
-            set.insert(v2);
-            for op3 in &ops {
-                set.insert(op3(v2));
+    if part == 1 {
+        for op1 in &ops {
+            let v1 = op1(0);
+            set.insert(v1);
+            for op2 in &ops {
+                let v2 = op2(v1);
+                set.insert(v2);
+                for op3 in &ops {
+                    set.insert(op3(v2));
+                }
+            }
+        }
+    } else {
+        // Without the op limit, we can consider this BFS.
+        // Enqueue ALL op1
+        let mut deque: VecDeque<i64> = ops.iter().map(|f| f(0)).collect();
+        set.extend(deque.clone());
+
+        while !deque.is_empty() {
+            let v1 = deque.pop_front().unwrap();
+            for op in &ops {
+                let v2 = op(v1);
+                if !set.contains(&v2) && v2 < 10000 {
+                    set.insert(v2);
+                    deque.push_back(v2);
+                }
             }
         }
     }
@@ -97,7 +116,6 @@ pub fn numbers<R: BufRead>(reader: &mut R, _part: usize) -> Option<i64> {
 mod tests {
     use super::*;
     use parameterized::parameterized;
-    use std::io::BufReader;
 
     #[test]
     fn test_2026d5_tokenize() {
@@ -154,5 +172,11 @@ mod tests {
     fn test_2026d5p1() {
         let input = "[9] [*9] [/2] [1->9] [oct] [bksp]";
         assert_eq!(numbers(&mut input.as_bytes(), 1), Some(4268));
+    }
+
+    #[test]
+    fn test_2026d5p2() {
+        let input = "[9] [*9] [/2] [1->9] [oct] [bksp]";
+        assert_eq!(numbers(&mut input.as_bytes(), 2), Some(35332647));
     }
 }

@@ -1,5 +1,5 @@
 use regex::Regex;
-use std::io::BufRead;
+use std::io::{self, BufRead};
 
 fn oct(n: i64) -> i64 {
     let mut acc = 0;
@@ -14,12 +14,51 @@ fn oct(n: i64) -> i64 {
     return acc;
 }
 
+fn repl(pattern: i64, repl: i64) -> Box<dyn Fn(i64) -> i64> {
+    return Box::new(move |n| {
+        let mut acc = 0;
+        let mut val = n;
+        let mut factor = 1;
+        while val > 0 {
+            let reminder = val % 10;
+            val = val / 10;
+            let digit = if reminder == pattern { repl } else { reminder };
+            acc = acc + factor * digit;
+            factor = factor * 10;
+        }
+        return acc;
+    });
+}
+
 fn tokenize(input: &str) -> Vec<&str> {
     let pattern = Regex::new(r"\[[^\[]+\]").unwrap();
     return pattern.find_iter(&input).map(|c| c.as_str()).collect();
 }
 
+fn parse(tokens: Vec<&str>) -> Vec<Box<dyn Fn(i64) -> i64>> {
+    return tokens
+        .iter()
+        .map(|&t| -> Box<dyn Fn(i64) -> i64> {
+            match t {
+                "[oct]" => Box::new(oct),
+                "[bksp]" => Box::new(|x| x / 10),
+                s if s.starts_with("[*") => {
+                    let factor = s[2..].trim_end_matches(']').parse::<i64>().unwrap();
+                    Box::new(move |x| x * factor)
+                }
+                s if s.starts_with("[/") => {
+                    let factor = s[2..].trim_end_matches(']').parse::<i64>().unwrap();
+                    Box::new(move |x| x / factor)
+                }
+                _ => panic!("unknown operator"),
+            }
+        })
+        .collect();
+}
+
 pub fn numbers<R: BufRead>(reader: &mut R, _part: usize) -> Option<i64> {
+    let input = io::read_to_string(reader).unwrap();
+    let _exprs = parse(tokenize(&input));
     return Some(0);
 }
 
@@ -45,5 +84,27 @@ mod tests {
     })]
     fn test_2026d5_oct(n: i64, expected: i64) {
         assert_eq!(oct(n), expected)
+    }
+
+    // [2->5]
+    #[parameterized(n={
+        1, 12, 25, 83, 100
+    }, expected={
+        1, 15, 55, 83, 100
+    })]
+    fn test_2026d5_repl2_to_5(n: i64, expected: i64) {
+        let op = repl(2, 5);
+        assert_eq!(op(n), expected)
+    }
+
+    // [3->0]
+    #[parameterized(n={
+        1, 12, 35, 33, 123
+    }, expected={
+        1, 12, 5, 0, 120
+    })]
+    fn test_2026d5_repl3_to_0(n: i64, expected: i64) {
+        let op = repl(3, 0);
+        assert_eq!(op(n), expected)
     }
 }

@@ -1,5 +1,8 @@
 use regex::Regex;
-use std::io::{self, BufRead};
+use std::{
+    collections::HashSet,
+    io::{self, BufRead},
+};
 
 fn oct(n: i64) -> i64 {
     let mut acc = 0;
@@ -36,6 +39,7 @@ fn tokenize(input: &str) -> Vec<&str> {
 }
 
 fn parse(tokens: Vec<&str>) -> Vec<Box<dyn Fn(i64) -> i64>> {
+    let pattern = Regex::new(r"\[(\d+)->(\d+)\]").unwrap();
     return tokens
         .iter()
         .map(|&t| -> Box<dyn Fn(i64) -> i64> {
@@ -50,7 +54,15 @@ fn parse(tokens: Vec<&str>) -> Vec<Box<dyn Fn(i64) -> i64>> {
                     let factor = s[2..].trim_end_matches(']').parse::<i64>().unwrap();
                     Box::new(move |x| x / factor)
                 }
-                _ => panic!("unknown operator"),
+                // [N]: type digit N, the inverse of [bksp]
+                s if s[1..].trim_end_matches(']').parse::<i64>().is_ok() => {
+                    let n = s[1..].trim_end_matches(']').parse::<i64>().unwrap();
+                    Box::new(move |x| x * 10 + n)
+                }
+                s => match pattern.captures(s).map(|c| c.extract()) {
+                    Some((_, [p, r])) => repl(p.parse().unwrap(), r.parse().unwrap()),
+                    None => panic!("unknown operator"),
+                },
             }
         })
         .collect();
@@ -58,15 +70,28 @@ fn parse(tokens: Vec<&str>) -> Vec<Box<dyn Fn(i64) -> i64>> {
 
 pub fn numbers<R: BufRead>(reader: &mut R, _part: usize) -> Option<i64> {
     let input = io::read_to_string(reader).unwrap();
-    let _exprs = parse(tokenize(&input));
-    return Some(0);
+    let ops = parse(tokenize(&input));
+    // Distinct values from applying 1, 2, or 3 ops in sequence to 0
+    let mut set: HashSet<i64> = HashSet::new();
+    for op1 in &ops {
+        let v1 = op1(0);
+        set.insert(v1);
+        for op2 in &ops {
+            let v2 = op2(v1);
+            set.insert(v2);
+            for op3 in &ops {
+                set.insert(op3(v2));
+            }
+        }
+    }
+    Some(set.iter().sum())
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use parameterized::parameterized;
-    // use std::io::BufReader;
+    use std::io::BufReader;
 
     #[test]
     fn test_2026d5_tokenize() {
@@ -106,5 +131,11 @@ mod tests {
     fn test_2026d5_repl3_to_0(n: i64, expected: i64) {
         let op = repl(3, 0);
         assert_eq!(op(n), expected)
+    }
+
+    #[test]
+    fn test_2026d5p1() {
+        let input = "[9] [*9] [/2] [1->9] [oct] [bksp]";
+        assert_eq!(numbers(&mut input.as_bytes(), 1), Some(4268));
     }
 }

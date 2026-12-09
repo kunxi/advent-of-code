@@ -72,6 +72,7 @@ fn main() -> Result<()> {
             (2026, 3) => ("Foggy Forest", aoc2026::foggy_forest::count),
             (2026, 4) => ("Perilous Pier", aoc2026::perilous_pier::print),
             (2026, 5) => ("Rhythmic Factory", aoc2026::rhythmic_factory::numbers),
+            (2026, 6) => ("Obscured Airfield", aoc2026::obscured_airfield::center),
 
             _ => {
                 println!("Please specify a legit dayN.");

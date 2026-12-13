@@ -1,11 +1,13 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::io::BufRead;
 
-#[derive(Debug, PartialEq)]
+#[derive(Debug, PartialEq, Clone)]
 enum Op {
     At { coord: (i64, i64) },
     From { delta: (i64, i64), from: String },
     Between { from: String, to: String },
+    // extend from from to between or to between.
+    Extend { from: String, to: String },
 }
 
 fn parse_coord(input: &str) -> (i64, i64) {
@@ -38,46 +40,129 @@ fn parse(input: &str) -> (String, Op) {
 }
 
 pub fn find_shovel<R: BufRead>(reader: &mut R, part: usize) -> Option<i64> {
-    let ops: HashMap<String, Op> = reader
-        .lines()
-        .map(|x| x.unwrap())
-        .map(|x| parse(&x))
-        .collect();
-    println!("Init: ops={:?}", ops);
-
-    let mut stack: Vec<String> = vec!["SHOVEL".to_string()];
+    // The input is a dependency graph, any unresolved symbols are intermediate nodes.
+    // We can use dfs, but I am concerned this my cause stack overflow?
+    // No, only 596 unique symbols.
+    let mut ops: HashMap<String, Vec<Op>> = HashMap::new();
     let mut lut: HashMap<String, (i64, i64)> = HashMap::new();
-    println!("Init: stack={:?}", stack);
+    reader.lines().map(|x| x.unwrap()).for_each(|x| {
+        let (var, op) = parse(&x);
+        match op.clone() {
+            Op::At { coord } => {
+                // Just resolve the variable
+                lut.insert(var, coord);
+            }
+            Op::From { delta, from } => {
+                ops.entry(var.clone()).or_default().push(op);
+                // Also add from -> var rule
+                let op2 = Op::From {
+                    delta: (-delta.0, -delta.1),
+                    from: (var),
+                };
+                ops.entry(from).or_default().push(op2)
+            }
+            Op::Between { from, to } => {
+                ops.entry(var.to_string()).or_default().push(op);
+                // Also add from extends to (to, var)
+                let op2 = Op::Extend {
+                    from: (to.to_string()),
+                    to: (var.to_string()),
+                };
+                ops.entry(from.to_string()).or_default().push(op2);
+
+                // Also add to extends to (from, var)
+                let op3 = Op::Extend {
+                    from: (from.to_string()),
+                    to: (var),
+                };
+                ops.entry(to.to_string()).or_default().push(op3)
+            }
+            _ => {}
+        }
+    });
+
+    let mut stack: Vec<String> = Vec::new();
+    let target = if part == 1 { "SHOVEL" } else { "X" };
+    stack.push(target.to_string());
     while !stack.is_empty() {
         println!("stack={:?}", stack);
-        let el = stack.last().unwrap();
-        match &ops[el] {
-            Op::At { coord } => {
-                lut.insert(el.clone(), *coord);
-                stack.pop();
+        let el = &stack.last().unwrap().to_string();
+        if lut.get(el).is_some() {
+            stack.pop();
+            continue;
+        }
+        // Find its dependencies
+        match &ops.get(el) {
+            Some(v) => {
+                println!("el={}, ops={:?}", el, v);
+
+                v.iter().for_each(|op| match op {
+                    Op::From { delta, from } => match lut.get(from) {
+                        Some(f) => {
+                            lut.insert(el.clone(), (f.0 + delta.0, f.1 + delta.1));
+                            stack.pop();
+                        }
+                        _ => {
+                            if !stack.contains(from) {
+                                stack.push(from.to_string());
+                            }
+                        }
+                    },
+                    Op::Between { from, to } => match (lut.get(from), lut.get(to)) {
+                        (Some(f), Some(t)) => {
+                            lut.insert(el.clone(), ((f.0 + t.0) / 2, (f.1 + t.1) / 2));
+                            stack.pop();
+                        }
+                        (Some(_), None) => {
+                            if !stack.contains(to) {
+                                stack.push(to.to_string());
+                            }
+                        }
+                        (None, Some(_)) => {
+                            if !stack.contains(from) {
+                                stack.push(from.to_string());
+                            }
+                        }
+                        (None, None) => {
+                            if !stack.contains(from) {
+                                stack.push(from.to_string());
+                            }
+                            if !stack.contains(to) {
+                                stack.push(to.to_string());
+                            }
+                        }
+                    },
+                    Op::Extend { from, to } => match (lut.get(from), lut.get(to)) {
+                        (Some(f), Some(t)) => {
+                            lut.insert(el.clone(), (f.0 + (t.0 - f.0) * 2, f.1 + (t.1 - f.1) * 2));
+                            stack.pop();
+                        }
+                        (Some(_), None) => {
+                            if !stack.contains(to) {
+                                stack.push(to.to_string());
+                            }
+                        }
+                        (None, Some(_)) => {
+                            if !stack.contains(from) {
+                                stack.push(from.to_string());
+                            }
+                        }
+                        (None, None) => {
+                            if !stack.contains(from) {
+                                stack.push(from.to_string());
+                            }
+                            if !stack.contains(to) {
+                                stack.push(to.to_string());
+                            }
+                        }
+                    },
+                    _ => {}
+                });
             }
-            Op::Between { from, to } => match (lut.get(from), lut.get(to)) {
-                (Some(f), Some(t)) => {
-                    lut.insert(el.clone(), ((f.0 + t.0) / 2, (f.1 + t.1) / 2));
-                    stack.pop();
-                }
-                _ => {
-                    stack.push(from.clone());
-                    stack.push(to.clone());
-                }
-            },
-            Op::From { delta, from } => match lut.get(from) {
-                Some(f) => {
-                    lut.insert(el.clone(), (f.0 + delta.0, f.1 + delta.1));
-                    stack.pop();
-                }
-                _ => {
-                    stack.push(from.clone());
-                }
-            },
+            None => panic!("No op found"),
         }
     }
-    println!("SHOVEL is found at {:?}", lut.get("SHOVEL"));
+    println!("{} is found at {:?}", target, lut.get(target));
     return Some(1);
 }
 
@@ -109,5 +194,11 @@ mod tests {
     fn test_2026d7p1() {
         let mut reader = common::load_fixture("tests/fixtures/2026/day7.txt");
         assert_eq!(find_shovel(&mut reader, 1), Some(1));
+    }
+
+    #[test]
+    fn test_2026d7p1_prod() {
+        let mut reader = common::load_fixture("tests/fixtures/2026/day7-prod.txt");
+        assert_eq!(find_shovel(&mut reader, 2), Some(1));
     }
 }

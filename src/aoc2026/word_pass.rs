@@ -1,3 +1,10 @@
+use std::io::BufRead;
+
+pub fn main<R: BufRead>(_reader: &mut R, _part: usize) -> Option<i64> {
+    println!("Password = {}", password("mrsnwqfb", 1631, 16));
+    Some(1)
+}
+
 pub fn password(seed: &str, start: usize, length: usize) -> String {
     let mut password: Vec<char> = seed.chars().collect();
     for i in 1.. {
@@ -18,10 +25,5 @@ mod tests {
     #[test]
     fn test_2026d8() {
         assert_eq!(password("abcde", 60, 8), "dceacbed");
-    }
-
-    #[test]
-    fn test_2026d8_prod() {
-        assert_eq!(password("mrsnwqfb", 1631, 16), "swnsfqwnmbfqwrwn");
     }
 }

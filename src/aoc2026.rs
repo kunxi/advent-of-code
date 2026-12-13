@@ -5,4 +5,5 @@ pub mod lava_flows;
 pub mod obscured_airfield;
 pub mod perilous_pier;
 pub mod rhythmic_factory;
+pub mod sprawling_warehouse;
 pub mod word_pass;

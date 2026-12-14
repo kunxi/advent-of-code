@@ -75,7 +75,7 @@ fn parse(tokens: Vec<&str>) -> Vec<Box<dyn Fn(i64) -> i64>> {
         .collect();
 }
 
-pub fn numbers<R: BufRead>(reader: &mut R, part: usize) -> Option<i64> {
+pub fn numbers<R: BufRead>(reader: &mut R, part: usize) -> String {
     let input = io::read_to_string(reader).unwrap();
     let ops = parse(tokenize(&input));
     // Distinct values from applying 1, 2, or 3 ops in sequence to 0
@@ -109,7 +109,7 @@ pub fn numbers<R: BufRead>(reader: &mut R, part: usize) -> Option<i64> {
             }
         }
     }
-    Some(set.iter().sum())
+    return format!("{}", set.iter().sum::<i64>());
 }
 
 #[cfg(test)]
@@ -171,12 +171,12 @@ mod tests {
     #[test]
     fn test_2026d5p1() {
         let input = "[9] [*9] [/2] [1->9] [oct] [bksp]";
-        assert_eq!(numbers(&mut input.as_bytes(), 1), Some(4268));
+        assert_eq!(numbers(&mut input.as_bytes(), 1), "4268");
     }
 
     #[test]
     fn test_2026d5p2() {
         let input = "[9] [*9] [/2] [1->9] [oct] [bksp]";
-        assert_eq!(numbers(&mut input.as_bytes(), 2), Some(35332647));
+        assert_eq!(numbers(&mut input.as_bytes(), 2), "35332647");
     }
 }

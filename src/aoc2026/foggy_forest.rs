@@ -3,7 +3,7 @@ use std::collections::HashSet;
 use std::io::BufRead;
 use std::vec::Vec;
 
-pub fn count<R: BufRead>(reader: &mut R, part: usize) -> Option<i64> {
+pub fn count<R: BufRead>(reader: &mut R, part: usize) -> String {
     // Read the map
     let lines = reader.lines().map(|x| x.unwrap());
     let mut columns: usize = 0;
@@ -66,7 +66,7 @@ pub fn count<R: BufRead>(reader: &mut R, part: usize) -> Option<i64> {
         }
     }
 
-    return Some(acc);
+    return format!("{}", acc);
 }
 
 #[cfg(test)]
@@ -116,13 +116,10 @@ mod tests {
 #####
 #####"
     }, expected = {
-        1, 1, 2, 2, 2, 5, 30
+        "1", "1", "2", "2", "2", "5", "30"
     })]
-    fn test_2026d3p1(input: &str, expected: i64) {
-        assert_eq!(
-            count(&mut BufReader::new(input.as_bytes()), 1).unwrap(),
-            expected
-        );
+    fn test_2026d3p1(input: &str, expected: &str) {
+        assert_eq!(count(&mut BufReader::new(input.as_bytes()), 1), expected);
     }
 
     #[parameterized(input = {
@@ -162,12 +159,9 @@ mod tests {
 #######
 #######"
     }, expected = {
-        1, 1, 1, 6, 196
+        "1", "1", "1", "6", "196"
     })]
-    fn test_2026d3p2(input: &str, expected: i64) {
-        assert_eq!(
-            count(&mut BufReader::new(input.as_bytes()), 2).unwrap(),
-            expected
-        );
+    fn test_2026d3p2(input: &str, expected: &str) {
+        assert_eq!(count(&mut BufReader::new(input.as_bytes()), 2), expected);
     }
 }

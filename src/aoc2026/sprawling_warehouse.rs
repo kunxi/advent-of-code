@@ -34,14 +34,14 @@ fn eval(stmt: &str, acc: &mut i64) {
     }
 }
 
-pub fn calc<R: BufRead>(reader: &mut R, part: usize) -> Option<i64> {
+pub fn calc<R: BufRead>(reader: &mut R, _part: usize) -> String {
     let mut acc: i64 = 2026;
     reader
         .lines()
         .map(|x| x.unwrap())
         .for_each(|stmt| eval(&stmt, &mut acc));
 
-    Some(acc)
+    acc.to_string()
 }
 
 #[cfg(test)]
@@ -52,6 +52,6 @@ mod tests {
     #[test]
     fn test_2026d11p1() {
         let mut reader = common::load_fixture("tests/fixtures/2026/day11.txt");
-        assert_eq!(calc(&mut reader, 1), Some(3545));
+        assert_eq!(calc(&mut reader, 1), "3545");
     }
 }

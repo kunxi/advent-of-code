@@ -64,7 +64,7 @@ impl SegmentList {
     }
 }
 
-pub fn query_segments<R: BufRead>(reader: &mut R, part: usize) -> Option<i64> {
+pub fn query_segments<R: BufRead>(reader: &mut R, part: usize) -> String {
     // Load the data
     let mut line_iter = reader.lines().map(|l| l.unwrap());
     let mut ranges: Vec<(i64, i64)> = vec![];
@@ -97,10 +97,10 @@ pub fn query_segments<R: BufRead>(reader: &mut R, part: usize) -> Option<i64> {
                 None => break,
             }
         }
-        return Some(acc);
+        return acc.to_string();
     } else {
         // part == 2
-        return Some(segments.count());
+        return segments.count().to_string();
     }
 }
 

@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 use std::io::{BufRead, Read};
 
-pub fn walk<R: BufRead>(reader: &mut R, part: usize) -> Option<i64> {
+pub fn walk<R: BufRead>(reader: &mut R, part: usize) -> String {
     let char_iter = Read::bytes(reader).map(|b| b.map(|byte| byte as char));
     // The robot use roygbv, we rotate it so r is the maximum value.
     let waypoint: HashMap<char, i64> =
@@ -21,7 +21,7 @@ pub fn walk<R: BufRead>(reader: &mut R, part: usize) -> Option<i64> {
             }
             None => acc,
         });
-        return Some(distance);
+        return format!("{}", distance);
     } else {
         let mut counter: HashMap<char, i64> = HashMap::new();
         char_iter.map(|x| x.unwrap()).for_each(|x| {
@@ -44,7 +44,7 @@ pub fn walk<R: BufRead>(reader: &mut R, part: usize) -> Option<i64> {
                 }
                 None => acc,
             });
-        return Some(distance);
+        return format!("{}", distance);
     }
 }
 
@@ -59,13 +59,10 @@ mod tests {
         "vbgyor",
         "vvvvvv",
     }, expected = {
-        11, 30, 35
+        "11", "30", "35"
     })]
-    fn test_2026d2p1(input: &str, expected: i64) {
-        assert_eq!(
-            walk(&mut BufReader::new(input.as_bytes()), 1).unwrap(),
-            expected
-        );
+    fn test_2026d2p1(input: &str, expected: &str) {
+        assert_eq!(walk(&mut BufReader::new(input.as_bytes()), 1), expected);
     }
 
     #[parameterized(input = {
@@ -73,12 +70,9 @@ mod tests {
         "groovyyoyo",
         "roygbvroygbvroygbv",
     }, expected = {
-        33, 55, 103
+        "33", "55", "103"
     })]
-    fn test_2026d2p2(input: &str, expected: i64) {
-        assert_eq!(
-            walk(&mut BufReader::new(input.as_bytes()), 2).unwrap(),
-            expected
-        );
+    fn test_2026d2p2(input: &str, expected: &str) {
+        assert_eq!(walk(&mut BufReader::new(input.as_bytes()), 2), expected);
     }
 }

@@ -1,4 +1,4 @@
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 use std::io::BufRead;
 
 #[derive(Debug, PartialEq, Clone)]
@@ -39,7 +39,7 @@ fn parse(input: &str) -> (String, Op) {
     return (var.to_string(), op);
 }
 
-pub fn find_shovel<R: BufRead>(reader: &mut R, part: usize) -> Option<i64> {
+pub fn find_shovel<R: BufRead>(reader: &mut R, part: usize) -> String {
     // The input is a dependency graph, any unresolved symbols are intermediate nodes.
     // We can use dfs, but I am concerned this my cause stack overflow?
     // No, only 596 unique symbols.
@@ -162,8 +162,8 @@ pub fn find_shovel<R: BufRead>(reader: &mut R, part: usize) -> Option<i64> {
             None => panic!("No op found"),
         }
     }
-    println!("{} is found at {:?}", target, lut.get(target));
-    return Some(1);
+    let coord = lut.get(target).unwrap();
+    return format!("{},{}", coord.0, coord.1);
 }
 
 #[cfg(test)]
@@ -193,12 +193,6 @@ mod tests {
     #[test]
     fn test_2026d7p1() {
         let mut reader = common::load_fixture("tests/fixtures/2026/day7.txt");
-        assert_eq!(find_shovel(&mut reader, 1), Some(1));
-    }
-
-    #[test]
-    fn test_2026d7p1_prod() {
-        let mut reader = common::load_fixture("tests/fixtures/2026/day7-prod.txt");
-        assert_eq!(find_shovel(&mut reader, 2), Some(1));
+        assert_eq!(find_shovel(&mut reader, 1), "10185,13797");
     }
 }

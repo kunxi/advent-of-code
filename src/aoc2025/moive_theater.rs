@@ -10,7 +10,7 @@ pub fn cmp(a: usize, b: &usize) -> i32 {
     }
 }
 
-pub fn get_largest_rect<R: BufRead>(reader: &mut R, _part: usize) -> Option<i64> {
+pub fn get_largest_rect<R: BufRead>(reader: &mut R, _part: usize) -> String {
     let mut top_left: Vec<(usize, usize)> = vec![];
     let mut top_right: Vec<(usize, usize)> = vec![];
     let mut bottom_left: Vec<(usize, usize)> = vec![];
@@ -80,7 +80,7 @@ pub fn get_largest_rect<R: BufRead>(reader: &mut R, _part: usize) -> Option<i64>
         }
     }
 
-    Some(largest_rect)
+    format!("{}", largest_rect)
 }
 
 #[cfg(test)]
@@ -91,6 +91,6 @@ mod tests {
     #[test]
     fn test_largest_rect() {
         let mut reader = common::load_fixture("tests/fixtures/2025/day9.txt");
-        assert_eq!(get_largest_rect(&mut reader, 1), Some(50));
+        assert_eq!(get_largest_rect(&mut reader, 1), "50");
     }
 }

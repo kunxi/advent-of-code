@@ -35,7 +35,7 @@ fn parse_voltage(s: &str) -> Vec<u32> {
         .collect()
 }
 
-fn parse_button2(s: &str, size: usize) -> Vec<usize> {
+fn parse_button2(s: &str, _size: usize) -> Vec<usize> {
     s[1..s.len() - 1]
         .split(",")
         .map(|x| x.parse::<usize>().unwrap())
@@ -110,27 +110,29 @@ fn solve2(voltages: &mut Vec<u32>, buttons: &mut Vec<Vec<usize>>) -> usize {
     stack.len()
 }
 
-pub fn main<R: BufRead>(reader: &mut R, part: usize) -> Option<i64> {
+pub fn main<R: BufRead>(reader: &mut R, part: usize) -> String {
     let line_iter = reader.lines().map(|x| x.unwrap());
     if part == 1 {
-        Some(
+        return format!(
+            "{}",
             line_iter
                 .map(|line| {
                     let (light, buttons) = parse(&line);
                     solve(light, buttons) as i64
                 })
-                .sum(),
-        )
+                .sum::<i64>(),
+        );
     } else {
         // part 2
-        Some(
+        return format!(
+            "{}",
             line_iter
                 .map(|line| {
                     let (mut buttons, mut voltages) = parse2(&line);
                     solve2(&mut voltages, &mut buttons) as i64
                 })
-                .sum(),
-        )
+                .sum::<i64>(),
+        );
     }
 }
 

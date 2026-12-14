@@ -28,9 +28,16 @@ fn count(barcode: &str) -> i64 {
     return barcode.len() as i64;
 }
 
-pub fn print<R: BufRead>(reader: &mut R, part: usize) -> Option<i64> {
+pub fn print<R: BufRead>(reader: &mut R, part: usize) -> String {
     if part == 1 {
-        return Some(reader.lines().map(|x| x.unwrap()).map(|x| count(&x)).sum());
+        return format!(
+            "{}",
+            reader
+                .lines()
+                .map(|x| x.unwrap())
+                .map(|x| count(&x))
+                .sum::<i64>()
+        );
     } else {
         // Drop the newline
         let barcode = reader
@@ -38,7 +45,7 @@ pub fn print<R: BufRead>(reader: &mut R, part: usize) -> Option<i64> {
             .map(|x| x.unwrap())
             .collect::<Vec<_>>()
             .join("");
-        return Some(count(&barcode));
+        return format!("{}", count(&barcode));
     }
 }
 
@@ -66,7 +73,7 @@ mod tests {
     #[test]
     fn test_2026d4p1() {
         let mut reader = common::load_fixture("tests/fixtures/2026/day4.txt");
-        assert_eq!(print(&mut reader, 1).unwrap(), 16);
+        assert_eq!(print(&mut reader, 1), "16");
     }
 
     #[test]

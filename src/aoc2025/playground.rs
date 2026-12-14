@@ -6,7 +6,7 @@ fn compute_distance(a: &Vec<i64>, b: &Vec<i64>) -> i64 {
     a.iter().zip(b.iter()).map(|(x, y)| (x - y).pow(2)).sum()
 }
 
-pub fn main<R: BufRead>(reader: &mut R, part: usize) -> Option<i64> {
+pub fn main<R: BufRead>(reader: &mut R, part: usize) -> String {
     let line_iter = reader.lines().map(|x| x.unwrap());
     let positions: Vec<Vec<i64>> = line_iter
         .map(|l| {
@@ -88,7 +88,7 @@ pub fn main<R: BufRead>(reader: &mut R, part: usize) -> Option<i64> {
             2 => {
                 if count >= positions.len() {
                     let (i, j) = last_pair;
-                    return Some(positions[i][0] * positions[j][0]);
+                    return format!("{}", positions[i][0] * positions[j][0]);
                 }
             }
             _ => {
@@ -109,9 +109,9 @@ pub fn main<R: BufRead>(reader: &mut R, part: usize) -> Option<i64> {
         let result = (0..3)
             .map(|_| max_heap.pop().expect("max_heap"))
             .fold(1, |acc, item| acc * item as i64);
-        return Some(result);
+        return format!("{}", result);
     } else {
-        None
+        return "".to_string();
     }
 }
 
@@ -130,12 +130,12 @@ mod tests {
     #[test]
     fn test_day8() {
         let mut reader = common::load_fixture("tests/fixtures/2025/day8.txt");
-        assert_eq!(main(&mut reader, 0).unwrap(), 40);
+        assert_eq!(main(&mut reader, 0), "40");
     }
 
     #[test]
     fn test_day8_p2() {
         let mut reader = common::load_fixture("tests/fixtures/2025/day8.txt");
-        assert_eq!(main(&mut reader, 2).unwrap(), 25272);
+        assert_eq!(main(&mut reader, 2), "25272");
     }
 }

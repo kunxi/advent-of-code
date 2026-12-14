@@ -1,7 +1,7 @@
 use std::io::BufRead;
 use std::iter::zip;
 
-fn compute_preemptively<R: BufRead>(reader: &mut R) -> Option<i64> {
+fn compute_preemptively<R: BufRead>(reader: &mut R) -> String {
     let mut line_iter = reader.lines().map(|l| l.unwrap());
     // Read the first line to bootstrap the vec
     let mut adder: Vec<i64> = line_iter
@@ -28,21 +28,21 @@ fn compute_preemptively<R: BufRead>(reader: &mut R) -> Option<i64> {
                     Err(_) => {
                         // Select the data from the adder or multiplier
                         let ops: Vec<&str> = line.split_whitespace().collect();
-                        return Some(
+                        return format!(
+                            "{}",
                             zip(zip(&adder, &multiplier), &ops)
                                 .map(|((a, m), &op)| if op == "*" { m } else { a })
-                                .sum(),
+                                .sum::<i64>()
                         );
                     }
                 }
             }
-            None => break,
+            None => return "".to_string(),
         }
     }
-    None
 }
 
-fn compute_rtl<R: BufRead>(reader: &mut R) -> Option<i64> {
+fn compute_rtl<R: BufRead>(reader: &mut R) -> String {
     // Collect the digital along the column
     let mut line_iter = reader.lines().map(|l| l.unwrap());
     let mut numbers: Vec<i64> = line_iter
@@ -86,7 +86,7 @@ fn compute_rtl<R: BufRead>(reader: &mut R) -> Option<i64> {
                         '+' => numbers[*index..].iter().fold(0, |acc, &elem| acc + elem),
                         _ => 0,
                     };
-                    return Some(acc);
+                    return acc.to_string();
                 } else {
                     numbers = zip(numbers, nums)
                         .map(|(acc, x)| {
@@ -102,14 +102,14 @@ fn compute_rtl<R: BufRead>(reader: &mut R) -> Option<i64> {
             None => break,
         }
     }
-    None
+    "".to_string()
 }
 
-pub fn computer_cephalopod_number<R: BufRead>(reader: &mut R, part: usize) -> Option<i64> {
+pub fn computer_cephalopod_number<R: BufRead>(reader: &mut R, part: usize) -> String {
     match part {
         1 => compute_preemptively(reader),
         2 => compute_rtl(reader),
-        _ => None,
+        _ => panic!("Invalid part"),
     }
 }
 
@@ -121,12 +121,12 @@ mod tests {
     #[test]
     fn test_compute_preemptively() {
         let mut reader = common::load_fixture("tests/fixtures/2025/day6.txt");
-        assert_eq!(compute_preemptively(&mut reader), Some(4277556));
+        assert_eq!(compute_preemptively(&mut reader), "4277556");
     }
 
     #[test]
     fn test_compute_rtl() {
         let mut reader = common::load_fixture("tests/fixtures/2025/day6.txt");
-        assert_eq!(compute_rtl(&mut reader), Some(3263827));
+        assert_eq!(compute_rtl(&mut reader), "3263827");
     }
 }

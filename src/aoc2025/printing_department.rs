@@ -53,7 +53,7 @@ fn count_paper_rolls_repeatedly(maze: &mut Vec<Vec<char>>) -> i64 {
     return acc;
 }
 
-pub fn count_rolls<R: BufRead>(reader: &mut R, part: usize) -> Option<i64> {
+pub fn count_rolls<R: BufRead>(reader: &mut R, part: usize) -> String {
     let mut contents = String::new();
     let _ = reader.read_to_string(&mut contents);
     let mut maze: Vec<Vec<char>> = contents
@@ -62,9 +62,9 @@ pub fn count_rolls<R: BufRead>(reader: &mut R, part: usize) -> Option<i64> {
         .map(|x| x.to_string().chars().collect())
         .collect();
     if part == 1 {
-        return Some(count_paper_rolls(&mut maze, false));
+        return count_paper_rolls(&mut maze, false).to_string();
     } else {
-        return Some(count_paper_rolls_repeatedly(&mut maze));
+        return count_paper_rolls_repeatedly(&mut maze).to_string();
     }
 }
 

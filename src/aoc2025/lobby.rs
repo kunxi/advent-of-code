@@ -54,7 +54,7 @@ fn max_n_numbers(line: &str, n: usize) -> i64 {
     result.iter().fold(0, |acc, &elem| acc * 10 + elem)
 }
 
-pub fn max_voltage<R: BufRead>(reader: &mut R, part: usize) -> Option<i64> {
+pub fn max_voltage<R: BufRead>(reader: &mut R, part: usize) -> String {
     let mut acc: i64 = 0;
     let n = match part {
         1 => 2,
@@ -67,7 +67,7 @@ pub fn max_voltage<R: BufRead>(reader: &mut R, part: usize) -> Option<i64> {
         acc += max_n_numbers(&line, n);
     }
 
-    return Some(acc);
+    return acc.to_string();
 }
 
 #[cfg(test)]

@@ -4,7 +4,7 @@ use std::collections::HashMap;
 use std::io::BufRead;
 use std::iter;
 
-pub fn k_common_product<R: BufRead>(reader: &mut R, part: usize) -> Option<i64> {
+pub fn k_common_product<R: BufRead>(reader: &mut R, part: usize) -> String {
     // Use the HashMap with default value, alternatively, use
     let mut counter: HashMap<i64, usize> = HashMap::new();
     reader
@@ -21,11 +21,12 @@ pub fn k_common_product<R: BufRead>(reader: &mut R, part: usize) -> Option<i64> 
         for (k, v) in &counter {
             max_heap.push((v, k))
         }
-        return Some(
+        return format!(
+            "{}",
             iter::from_fn(|| max_heap.pop())
                 .take(3)
                 .map(|(_, &k)| k)
-                .product(),
+                .product::<i64>(),
         );
     } else {
         // min-heap
@@ -33,11 +34,12 @@ pub fn k_common_product<R: BufRead>(reader: &mut R, part: usize) -> Option<i64> 
         for (k, v) in &counter {
             min_heap.push(Reverse((v, k)))
         }
-        return Some(
+        return format!(
+            "{}",
             iter::from_fn(|| min_heap.pop())
                 .take(3)
                 .map(|rev| *rev.0.1)
-                .product(),
+                .product::<i64>(),
         );
     }
 }
@@ -50,12 +52,12 @@ mod tests {
     #[test]
     fn test_2026d1p1() {
         let mut reader = common::load_fixture("tests/fixtures/2026/day1.txt");
-        assert_eq!(k_common_product(&mut reader, 1).unwrap(), 186276);
+        assert_eq!(k_common_product(&mut reader, 1), "186276");
     }
 
     #[test]
     fn test_2026d1p2() {
         let mut reader = common::load_fixture("tests/fixtures/2026/day1.txt");
-        assert_eq!(k_common_product(&mut reader, 2).unwrap(), 193050);
+        assert_eq!(k_common_product(&mut reader, 2), "193050");
     }
 }

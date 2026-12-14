@@ -1,7 +1,7 @@
 use std::collections::{HashMap, HashSet};
 use std::io::BufRead;
 
-pub fn count_beams<R: BufRead>(reader: &mut R, part: usize) -> Option<i64> {
+pub fn count_beams<R: BufRead>(reader: &mut R, part: usize) -> String {
     let mut line_iter = reader.lines().map(|l| l.unwrap());
 
     // Iterate the remaining lines
@@ -66,7 +66,7 @@ pub fn count_beams<R: BufRead>(reader: &mut R, part: usize) -> Option<i64> {
         }
         acc = beams.values().into_iter().sum();
     }
-    Some(acc)
+    return format!("{}", acc);
 }
 
 #[cfg(test)]
@@ -77,12 +77,12 @@ mod tests {
     #[test]
     fn test_day7_count_beams_part1() {
         let mut reader = common::load_fixture("tests/fixtures/2025/day7.txt");
-        assert_eq!(count_beams(&mut reader, 1), Some(21));
+        assert_eq!(count_beams(&mut reader, 1), "21");
     }
 
     #[test]
     fn test_day7p2_count_beams() {
         let mut reader = common::load_fixture("tests/fixtures/2025/day7.txt");
-        assert_eq!(count_beams(&mut reader, 2), Some(40));
+        assert_eq!(count_beams(&mut reader, 2), "40");
     }
 }

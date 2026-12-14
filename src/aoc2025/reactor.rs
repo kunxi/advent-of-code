@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 use std::io::BufRead;
 
-pub fn find_path<R: BufRead>(reader: &mut R, part: usize) -> Option<i64> {
+pub fn find_path<R: BufRead>(reader: &mut R, part: usize) -> String {
     // load the data
     let mut graph = HashMap::new();
     let lines = reader.lines().map(|l| l.unwrap());
@@ -11,7 +11,7 @@ pub fn find_path<R: BufRead>(reader: &mut R, part: usize) -> Option<i64> {
         graph.insert(source.to_string(), targets);
     }
     if part == 1 {
-        return Some(count_paths(&graph, "you", "out") as i64);
+        return format!("{}", count_paths(&graph, "you", "out"));
     } else {
         // We are cheating here:
         // dac -> out is determined
@@ -45,7 +45,7 @@ pub fn find_path<R: BufRead>(reader: &mut R, part: usize) -> Option<i64> {
         println!("n2 = {n2}");
         let n3 = count_paths(&reverse_graph, "fft", "srv");
         println!("n3 = {n3}");
-        return Some((n1 * n2 * n3) as i64);
+        return format!("{}", n1 * n2 * n3);
 
         // return Some(count_paths_with_components(&graph, "svr", "out", &mut path) as i64);
     }
@@ -104,12 +104,12 @@ mod tests {
     #[test]
     fn test_day11() {
         let mut reader = common::load_fixture("tests/fixtures/2025/day11.txt");
-        assert_eq!(find_path(&mut reader, 1).unwrap(), 5);
+        assert_eq!(find_path(&mut reader, 1), "5");
     }
 
     #[test]
     fn test_day11p2() {
         let mut reader = common::load_fixture("tests/fixtures/2025/day11p2.txt");
-        assert_eq!(find_path(&mut reader, 2).unwrap(), 2);
+        assert_eq!(find_path(&mut reader, 2), "2");
     }
 }

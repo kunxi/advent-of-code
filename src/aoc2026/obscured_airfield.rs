@@ -36,7 +36,7 @@ fn register(ids: &Vec<i64>, cords: &mut HashMap<i64, (usize, usize)>, diag: Opti
     }
 }
 
-pub fn center<R: BufRead>(reader: &mut R, part: usize) -> Option<i64> {
+pub fn center<R: BufRead>(reader: &mut R, part: usize) -> String {
     // Start from the corner with degree == 2, the vertex is in the edge has degree = 3.
     // Prepare the graph.
     let mut graph: HashMap<i64, Vec<i64>> = HashMap::new();
@@ -87,7 +87,7 @@ pub fn center<R: BufRead>(reader: &mut R, part: usize) -> Option<i64> {
             if m.len() == 1 {
                 // Reach the diag, return the center
                 if part == 1 {
-                    return Some(queue[queue.len() / 2]);
+                    return format!("{}", queue[queue.len() / 2]);
                 } else {
                     break 'main;
                 }
@@ -160,15 +160,13 @@ pub fn center<R: BufRead>(reader: &mut R, part: usize) -> Option<i64> {
         }
         queue = next_q
     }
-    println!("cords={:?}", cords);
+    return format!("cords={:?}", cords);
     // We have S
     // [27, 9, 36]
     // [36, 7 ,31]
     // [ 1, 1,  1]
     // and the cords provide D, the conversion matrix is D * S^-1
     // then the new coordinate is M x [x, y, 1]'.
-
-    return Some(1);
 }
 
 #[cfg(test)]
@@ -205,6 +203,6 @@ mod tests {
 9-2,4
 3-1
 8-3";
-        assert_eq!(center(&mut input.as_bytes(), 1), Some(6));
+        assert_eq!(center(&mut input.as_bytes(), 1), "6");
     }
 }

@@ -74,7 +74,7 @@ fn enumerate_invalid_ids(min: &str, max: &str, split_by: usize) -> Vec<i64> {
     }
 }
 
-pub fn sum_invalid_ids<R: BufRead>(reader: &mut R, part: usize) -> Option<i64> {
+pub fn sum_invalid_ids<R: BufRead>(reader: &mut R, part: usize) -> String {
     let mut acc = HashSet::new();
     let partitions = match part {
         1 => vec![2],
@@ -98,8 +98,7 @@ pub fn sum_invalid_ids<R: BufRead>(reader: &mut R, part: usize) -> Option<i64> {
         }
     }
 
-    let result = acc.iter().sum::<i64>();
-    return Some(result);
+    return acc.iter().sum::<i64>().to_string();
 }
 
 #[cfg(test)]
@@ -184,13 +183,13 @@ mod tests {
     fn test_day2() {
         let mut reader = common::load_fixture("tests/fixtures/2025/day2.txt");
 
-        assert_eq!(sum_invalid_ids(&mut reader, 1).unwrap(), 1227775554);
+        assert_eq!(sum_invalid_ids(&mut reader, 1), "1227775554");
     }
 
     #[test]
     fn test_day2_part2() {
         let mut reader = common::load_fixture("tests/fixtures/2025/day2.txt");
 
-        assert_eq!(sum_invalid_ids(&mut reader, 2).unwrap(), 4174379265);
+        assert_eq!(sum_invalid_ids(&mut reader, 2), "4174379265");
     }
 }

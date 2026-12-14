@@ -36,7 +36,7 @@ impl Counter {
     }
 }
 
-pub fn get_password<R: BufRead>(reader: &mut R, part: usize) -> Option<i64> {
+pub fn get_password<R: BufRead>(reader: &mut R, part: usize) -> String {
     let mut counter = Counter {
         current: 50,
         limit: 100,
@@ -57,7 +57,7 @@ pub fn get_password<R: BufRead>(reader: &mut R, part: usize) -> Option<i64> {
         };
         counter.increment(direction, amount, count_passing);
     }
-    return Some(counter.count as i64);
+    return counter.count.to_string();
 }
 
 #[cfg(test)]
@@ -69,12 +69,12 @@ mod tests {
     #[test]
     fn test_day1() {
         let mut reader = common::load_fixture("tests/fixtures/2025/day1.txt");
-        assert_eq!(get_password(&mut reader, 1).unwrap(), 3);
+        assert_eq!(get_password(&mut reader, 1), "3");
     }
 
     #[test]
     fn test_day1_part2() {
         let mut reader = common::load_fixture("tests/fixtures/2025/day1.txt");
-        assert_eq!(get_password(&mut reader, 2).unwrap(), 6);
+        assert_eq!(get_password(&mut reader, 2), "6");
     }
 }

@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::io::BufRead;
 
 #[derive(Debug, PartialEq, Clone)]
@@ -45,6 +45,7 @@ pub fn find_shovel<R: BufRead>(reader: &mut R, part: usize) -> String {
     // No, only 596 unique symbols.
     let mut ops: HashMap<String, Vec<Op>> = HashMap::new();
     let mut lut: HashMap<String, (i64, i64)> = HashMap::new();
+    let mut visited: HashSet<String> = HashSet::new();
     reader.lines().map(|x| x.unwrap()).for_each(|x| {
         let (var, op) = parse(&x);
         match op.clone() {
@@ -84,8 +85,10 @@ pub fn find_shovel<R: BufRead>(reader: &mut R, part: usize) -> String {
     let mut stack: Vec<String> = Vec::new();
     let target = if part == 1 { "SHOVEL" } else { "X" };
     stack.push(target.to_string());
+    visited.insert(target.to_string());
+
     while !stack.is_empty() {
-        println!("stack={:?}", stack);
+        println!("stack={:?}, lut={:?}, visited={:?}", stack, lut, visited);
         let el = &stack.last().unwrap().to_string();
         if lut.get(el).is_some() {
             stack.pop();
@@ -94,70 +97,94 @@ pub fn find_shovel<R: BufRead>(reader: &mut R, part: usize) -> String {
         // Find its dependencies
         match &ops.get(el) {
             Some(v) => {
-                println!("el={}, ops={:?}", el, v);
-
-                v.iter().for_each(|op| match op {
-                    Op::From { delta, from } => match lut.get(from) {
-                        Some(f) => {
-                            lut.insert(el.clone(), (f.0 + delta.0, f.1 + delta.1));
-                            stack.pop();
-                        }
-                        _ => {
-                            if !stack.contains(from) {
-                                stack.push(from.to_string());
+                v.iter().for_each(|op| {
+                    println!("el={}, op={:?}", el, op);
+                    match op {
+                        Op::From { delta, from } => match lut.get(from) {
+                            Some(f) => {
+                                lut.insert(el.clone(), (f.0 + delta.0, f.1 + delta.1));
+                                stack.pop();
                             }
-                        }
-                    },
-                    Op::Between { from, to } => match (lut.get(from), lut.get(to)) {
-                        (Some(f), Some(t)) => {
-                            lut.insert(el.clone(), ((f.0 + t.0) / 2, (f.1 + t.1) / 2));
-                            stack.pop();
-                        }
-                        (Some(_), None) => {
-                            if !stack.contains(to) {
-                                stack.push(to.to_string());
+                            _ => {
+                                if !visited.contains(from) {
+                                    stack.push(from.to_string());
+                                    visited.insert(from.to_string());
+                                }
                             }
-                        }
-                        (None, Some(_)) => {
-                            if !stack.contains(from) {
-                                stack.push(from.to_string());
+                        },
+                        Op::Between { from, to } => match (lut.get(from), lut.get(to)) {
+                            (Some(f), Some(t)) => {
+                                lut.insert(el.clone(), ((f.0 + t.0) / 2, (f.1 + t.1) / 2));
+                                stack.pop();
                             }
-                        }
-                        (None, None) => {
-                            if !stack.contains(from) {
-                                stack.push(from.to_string());
+                            (Some(_), None) => {
+                                if !visited.contains(to) {
+                                    stack.push(to.to_string());
+                                    visited.insert(to.to_string());
+                                }
                             }
-                            if !stack.contains(to) {
-                                stack.push(to.to_string());
+                            (None, Some(_)) => {
+                                if !visited.contains(from) {
+                                    stack.push(from.to_string());
+                                    visited.insert(from.to_string());
+                                }
                             }
-                        }
-                    },
-                    Op::Extend { from, to } => match (lut.get(from), lut.get(to)) {
-                        (Some(f), Some(t)) => {
-                            lut.insert(el.clone(), (f.0 + (t.0 - f.0) * 2, f.1 + (t.1 - f.1) * 2));
-                            stack.pop();
-                        }
-                        (Some(_), None) => {
-                            if !stack.contains(to) {
-                                stack.push(to.to_string());
+                            (None, None) => {
+                                if !visited.contains(from) {
+                                    stack.push(from.to_string());
+                                    visited.insert(from.to_string());
+                                }
+                                if !visited.contains(to) {
+                                    stack.push(to.to_string());
+                                    visited.insert(to.to_string());
+                                }
                             }
-                        }
-                        (None, Some(_)) => {
-                            if !stack.contains(from) {
-                                stack.push(from.to_string());
+                        },
+                        Op::Extend { from, to } => match (lut.get(from), lut.get(to)) {
+                            (Some(f), Some(t)) => {
+                                lut.insert(
+                                    el.clone(),
+                                    (f.0 + (t.0 - f.0) * 2, f.1 + (t.1 - f.1) * 2),
+                                );
+                                stack.pop();
                             }
-                        }
-                        (None, None) => {
-                            if !stack.contains(from) {
-                                stack.push(from.to_string());
+                            (Some(_), None) => {
+                                if !visited.contains(to) {
+                                    stack.push(to.to_string());
+                                    visited.insert(to.to_string());
+                                }
                             }
-                            if !stack.contains(to) {
-                                stack.push(to.to_string());
+                            (None, Some(_)) => {
+                                if !visited.contains(from) {
+                                    stack.push(from.to_string());
+                                    visited.insert(from.to_string());
+                                }
                             }
-                        }
-                    },
-                    _ => {}
+                            (None, None) => {
+                                if !visited.contains(from) {
+                                    stack.push(from.to_string());
+                                    visited.insert(from.to_string());
+                                }
+                                if !visited.contains(to) {
+                                    stack.push(to.to_string());
+                                    visited.insert(to.to_string());
+                                }
+                            }
+                        },
+                        _ => {}
+                    };
                 });
+                // if the stack.last() is the same as el, this is a dead-end,
+                // Add the el to visited, then stack.pop()
+                match stack.last() {
+                    Some(v) => {
+                        if v == el {
+                            visited.insert(el.to_string());
+                            stack.pop();
+                        }
+                    }
+                    None => {}
+                }
             }
             None => panic!("No op found"),
         }

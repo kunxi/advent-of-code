@@ -4,6 +4,7 @@ pub mod fulminating_farmland;
 pub mod icy_expanse;
 pub mod lava_flows;
 pub mod obscured_airfield;
+pub mod peaceful_parlor;
 pub mod perilous_pier;
 pub mod rhythmic_factory;
 pub mod sprawling_warehouse;

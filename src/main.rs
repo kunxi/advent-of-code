@@ -75,6 +75,7 @@ fn main() -> Result<()> {
         (2026, 6) => ("Obscured Airfield", aoc2026::obscured_airfield::center),
         (2026, 7) => ("Lava Flows", aoc2026::lava_flows::find_shovel),
         (2026, 8) => ("Word Pass", aoc2026::word_pass::main),
+        (2026, 9) => ("Peaceful Parlor", aoc2026::peaceful_parlor::print),
         (2026, 10) => ("Icy Expanse", aoc2026::icy_expanse::main),
         (2026, 11) => ("Sprawling Warehouse", aoc2026::sprawling_warehouse::calc),
 

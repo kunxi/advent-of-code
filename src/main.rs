@@ -3,6 +3,7 @@ use env_logger;
 use std::fs::File;
 use std::io::{BufReader, Result};
 
+mod aoc2024;
 mod aoc2025;
 mod aoc2026;
 #[cfg(test)]
@@ -49,6 +50,8 @@ fn main() -> Result<()> {
 
     let (title, solver): (&str, fn(&mut BufReader<File>, usize) -> String) = match (year, args.day)
     {
+        (2024, 1) => ("Historian Hysteria", aoc2024::historian_hysteria::main),
+        (2024, 3) => ("Mull it over", aoc2024::mull_it_over::main),
         (2025, 1) => ("Secret Entrance", aoc2025::secret_entrance::get_password),
         (2025, 2) => ("Gift Shop", aoc2025::gift_shop::sum_invalid_ids),
         (2025, 3) => ("Lobby", aoc2025::lobby::max_voltage),

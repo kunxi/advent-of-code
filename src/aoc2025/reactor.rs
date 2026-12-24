@@ -102,13 +102,12 @@ mod tests {
     use crate::common;
 
     #[test]
-    fn test_day11() {
+    fn test_2025d11p1() {
         let mut reader = common::load_fixture("tests/fixtures/2025/day11.txt");
         assert_eq!(find_path(&mut reader, 1), "5");
     }
 
-    #[test]
-    fn test_day11p2() {
+    fn test_2025d11p2() {
         let mut reader = common::load_fixture("tests/fixtures/2025/day11p2.txt");
         assert_eq!(find_path(&mut reader, 2), "2");
     }

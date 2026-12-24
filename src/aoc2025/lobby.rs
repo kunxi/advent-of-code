@@ -86,7 +86,7 @@ mod tests {
         78,
         92
     })]
-    fn test_max_2_numbers(batteries: &str, expected: i64) {
+    fn test_2025d3_max_2_numbers(batteries: &str, expected: i64) {
         assert_eq!(max_n_numbers(batteries, 2), expected);
     }
 
@@ -101,7 +101,7 @@ mod tests {
         434234234278,
         888911112111
     })]
-    fn test_max_12_numbers(batteries: &str, expected: i64) {
+    fn test_2025d3_max_12_numbers(batteries: &str, expected: i64) {
         assert_eq!(max_n_numbers(batteries, 12), expected);
     }
 }

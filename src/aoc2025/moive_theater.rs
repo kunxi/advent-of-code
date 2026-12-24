@@ -89,7 +89,7 @@ mod tests {
     use crate::common;
 
     #[test]
-    fn test_largest_rect() {
+    fn test_2025d9p1() {
         let mut reader = common::load_fixture("tests/fixtures/2025/day9.txt");
         assert_eq!(get_largest_rect(&mut reader, 1), "50");
     }

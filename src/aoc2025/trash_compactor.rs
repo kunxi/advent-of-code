@@ -119,13 +119,13 @@ mod tests {
     use crate::common;
 
     #[test]
-    fn test_compute_preemptively() {
+    fn test_2025d6_compute_preemptively() {
         let mut reader = common::load_fixture("tests/fixtures/2025/day6.txt");
         assert_eq!(compute_preemptively(&mut reader), "4277556");
     }
 
     #[test]
-    fn test_compute_rtl() {
+    fn test_2025d6_compute_rtl() {
         let mut reader = common::load_fixture("tests/fixtures/2025/day6.txt");
         assert_eq!(compute_rtl(&mut reader), "3263827");
     }

@@ -109,7 +109,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn test_query() {
+    fn test_2025d5_query() {
         let ranges = vec![(3, 5), (10, 14), (16, 20), (12, 18)];
         let segments = SegmentList::new(ranges);
 
@@ -123,7 +123,7 @@ mod tests {
     }
 
     #[test]
-    fn test_count() {
+    fn test_2025d5_count() {
         let ranges = vec![(3, 5), (10, 14), (16, 20), (12, 18)];
         let segments = SegmentList::new(ranges);
         assert_eq!(segments.count(), 14);

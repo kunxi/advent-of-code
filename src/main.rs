@@ -52,6 +52,7 @@ fn main() -> Result<()> {
     {
         // 2024
         (2024, 1) => ("Historian Hysteria", aoc2024::historian_hysteria::main),
+        (2024, 2) => ("Red-Nosed Reports", aoc2024::red_nosed_reports::main),
         (2024, 3) => ("Mull it over", aoc2024::mull_it_over::main),
 
         // 2025

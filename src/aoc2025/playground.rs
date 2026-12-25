@@ -121,20 +121,20 @@ mod tests {
     use crate::common;
 
     #[test]
-    fn test_day8_distance() {
+    fn test_2025d8_distance() {
         let a: Vec<i64> = vec![162, 817, 812];
         let b: Vec<i64> = vec![57, 618, 57];
         assert_eq!(compute_distance(&a, &b), 620651);
     }
 
     #[test]
-    fn test_day8() {
+    fn test_2025d8p1() {
         let mut reader = common::load_fixture("tests/fixtures/2025/day8.txt");
         assert_eq!(main(&mut reader, 0), "40");
     }
 
     #[test]
-    fn test_day8_p2() {
+    fn test_2025d8p2() {
         let mut reader = common::load_fixture("tests/fixtures/2025/day8.txt");
         assert_eq!(main(&mut reader, 2), "25272");
     }

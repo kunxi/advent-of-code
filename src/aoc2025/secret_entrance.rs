@@ -67,13 +67,13 @@ mod tests {
     use test_log::test;
 
     #[test]
-    fn test_day1() {
+    fn test_2025d1p1() {
         let mut reader = common::load_fixture("tests/fixtures/2025/day1.txt");
         assert_eq!(get_password(&mut reader, 1), "3");
     }
 
     #[test]
-    fn test_day1_part2() {
+    fn test_2025d1p2() {
         let mut reader = common::load_fixture("tests/fixtures/2025/day1.txt");
         assert_eq!(get_password(&mut reader, 2), "6");
     }

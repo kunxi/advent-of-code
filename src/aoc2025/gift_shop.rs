@@ -116,7 +116,7 @@ mod tests {
         vec![123, 456],
         vec![1, 1],
     })]
-    fn test_day2_split_number(num: &str, expected: Vec<i64>) {
+    fn test_2025d2_split_number(num: &str, expected: Vec<i64>) {
         assert_eq!(split_number(num, 2), expected);
     }
 
@@ -133,7 +133,7 @@ mod tests {
         1001,
         1001001,
     })]
-    fn test_day2_compute_factor(input: (usize, usize), expected: i64) {
+    fn test_2025d2_compute_factor(input: (usize, usize), expected: i64) {
         let (l, split_by) = input;
         assert_eq!(computer_factor(l, split_by), expected);
     }
@@ -161,7 +161,7 @@ mod tests {
         vec![],
         vec![33],
     })]
-    fn test_day2_enumerate_invalid_ids_by_two(range: &str, expected: Vec<i64>) {
+    fn test_2025d2_enumerate_invalid_ids_by_two(range: &str, expected: Vec<i64>) {
         let parts: Option<(&str, &str)> = range.split_once('-');
         match parts {
             Some((min, max)) => {
@@ -172,7 +172,7 @@ mod tests {
     }
 
     #[test]
-    fn test_day2_bug() {
+    fn test_2025d2_bug() {
         assert_eq!(
             enumerate_invalid_ids("1061119", "1154492", 7),
             vec![1111111]
@@ -180,14 +180,14 @@ mod tests {
     }
 
     #[test]
-    fn test_day2() {
+    fn test_2025d2p1() {
         let mut reader = common::load_fixture("tests/fixtures/2025/day2.txt");
 
         assert_eq!(sum_invalid_ids(&mut reader, 1), "1227775554");
     }
 
     #[test]
-    fn test_day2_part2() {
+    fn test_2025d2p2() {
         let mut reader = common::load_fixture("tests/fixtures/2025/day2.txt");
 
         assert_eq!(sum_invalid_ids(&mut reader, 2), "4174379265");

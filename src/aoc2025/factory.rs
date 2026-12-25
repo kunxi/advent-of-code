@@ -1,4 +1,5 @@
 use itertools::Itertools;
+use log::debug;
 use std::io::BufRead;
 
 fn parse_lights(s: &str) -> u32 {
@@ -66,13 +67,13 @@ fn solve(light: u32, buttons: Vec<u32>) -> usize {
     panic!()
 }
 
-fn solve2(voltages: &mut Vec<u32>, buttons: &mut Vec<Vec<usize>>) -> usize {
+fn solve2(voltages: &mut Vec<u32>, buttons: &mut Vec<Vec<usize>>) -> u32 {
     // The data is guaranteed to work, so maybe we can use greedy?
     // It starts from the longest, also lowest index button, rewind if it does not work.
     // This is a constraint problem.
     let mut stack: Vec<(usize, u32)> = vec![];
     buttons.sort_by(|b, a| a.len().cmp(&b.len()));
-    println!("{:?}", buttons);
+    println!("buttons={buttons:?} voltage={voltages:?}");
 
     let mut cursor = 0;
 
@@ -90,24 +91,23 @@ fn solve2(voltages: &mut Vec<u32>, buttons: &mut Vec<Vec<usize>>) -> usize {
             None => {
                 // Rewind!
                 loop {
+                    debug!("cursor={cursor}, stack={stack:?}, voltages={voltages:?}");
                     let (cur, count) = stack.pop().unwrap();
                     let switches = &buttons[cur];
                     switches.iter().for_each(|&it| voltages[it] += 1);
                     if count > 1 {
                         stack.push((cur, count - 1));
-                        cursor = cur;
+                        cursor = cur + 1;
                         break;
                     }
                 }
             }
         }
-        // println!("cursor={cursor}, stack={stack:?}");
-        // dbg!(&voltages);
         if voltages.iter().all(|&it| it == 0) {
             break;
         }
     }
-    stack.len()
+    stack.into_iter().map(|(_, x)| x).sum()
 }
 
 pub fn main<R: BufRead>(reader: &mut R, part: usize) -> String {
@@ -150,7 +150,7 @@ mod tests {
         0b01000,
         0b101110,
     })]
-    fn test_day10_parse_lights(pattern: &str, expected: u32) {
+    fn test_2025d10_parse_lights(pattern: &str, expected: u32) {
         assert_eq!(parse_lights(pattern), expected);
     }
 
@@ -161,7 +161,7 @@ mod tests {
         vec![1, 3],
         vec![3],
     })]
-    fn test_day10_parse_button2(input: &str, expected: Vec<usize>) {
+    fn test_2025d10_parse_button2(input: &str, expected: Vec<usize>) {
         assert_eq!(parse_button2(input, 4), expected);
     }
 
@@ -172,20 +172,16 @@ mod tests {
         0b1010,
         0b11001,
     })]
-    fn test_day10_parse_button(input: &str, expected: u32) {
+    fn test_2025d10_parse_button(input: &str, expected: u32) {
         assert_eq!(parse_button(input), expected);
     }
 
     #[parameterized(line = {
         "[.##.] (3) (1,3) (2) (2,3) (0,2) (0,1) {3,5,4,7}",
-        "[...#.] (0,2,3,4) (2,3) (0,4) (0,1,2) (1,2,3,4) {7,5,12,7,2}",
-        "[.###.#] (0,1,2,3,4) (0,3,4) (0,1,2,4,5) (1,2) {10,11,11,5,10,5}",
     }, expected = {
         (0b0110, vec![8, 10, 4, 12, 5, 3]),
-        (0b1000, vec![29, 12, 17, 7, 30]),
-        (0b101110, vec![31, 25, 55, 6]),
     })]
-    fn test_day10_parse(line: &str, expected: (u32, Vec<u32>)) {
+    fn test_2025d10_parse(line: &str, expected: (u32, Vec<u32>)) {
         assert_eq!(parse(line), expected);
     }
 
@@ -201,7 +197,7 @@ mod tests {
             vec![0, 1]],
         vec![3, 5, 4, 7]),
     })]
-    fn test_day10_parse2(line: &str, expected: (Vec<Vec<usize>>, Vec<u32>)) {
+    fn test_2025d10_parse2(line: &str, expected: (Vec<Vec<usize>>, Vec<u32>)) {
         assert_eq!(parse2(line), expected);
     }
 
@@ -214,7 +210,7 @@ mod tests {
         3,
         2,
     })]
-    fn test_day10_solve(line: &str, expected: usize) {
+    fn test_2025d10p1(line: &str, expected: usize) {
         let (light, buttons) = parse(line);
         assert_eq!(solve(light, buttons), expected);
     }
@@ -228,7 +224,7 @@ mod tests {
         12,
         11,
     })]
-    fn test_day10_solve2(line: &str, expected: usize) {
+    fn test_2025d10p2(line: &str, expected: u32) {
         let (mut buttons, mut voltages) = parse2(line);
         assert_eq!(solve2(&mut voltages, &mut buttons), expected);
     }

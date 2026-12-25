@@ -73,7 +73,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn test_count_paper_rolls() {
+    fn test_2025d4_count_paper_rolls() {
         let mut maze: Vec<Vec<char>> = "
             ..@@.@@@@.
             @@@.@.@.@@
@@ -93,7 +93,7 @@ mod tests {
     }
 
     #[test]
-    fn test_count_paper_rolls_repeatedly() {
+    fn test_2025d4_count_paper_rolls_repeatedly() {
         let mut maze: Vec<Vec<char>> = "
             ..@@.@@@@.
             @@@.@.@.@@

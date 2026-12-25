@@ -75,13 +75,13 @@ mod tests {
     use crate::common;
 
     #[test]
-    fn test_day7_count_beams_part1() {
+    fn test_2025d7p1() {
         let mut reader = common::load_fixture("tests/fixtures/2025/day7.txt");
         assert_eq!(count_beams(&mut reader, 1), "21");
     }
 
     #[test]
-    fn test_day7p2_count_beams() {
+    fn test_2025d7p2() {
         let mut reader = common::load_fixture("tests/fixtures/2025/day7.txt");
         assert_eq!(count_beams(&mut reader, 2), "40");
     }

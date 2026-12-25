@@ -1,3 +1,4 @@
+use log::debug;
 use std::io::BufRead;
 
 fn parse(input: &str) -> (i64, Vec<i64>) {
@@ -14,8 +15,26 @@ fn parse(input: &str) -> (i64, Vec<i64>) {
     }
 }
 
+fn resolve(target: i64, operands: &[i64]) -> bool {
+    debug!("{target}? <== {operands:?}");
+    match operands {
+        [] => false,
+        [single] => target == *single,
+        [rest @ .., last] => {
+            (*last != 0 && target % *last == 0 && resolve(target / *last, rest))
+                || resolve(target - *last, rest)
+        }
+    }
+}
+
 fn solve(input: &str) -> i64 {
-    0
+    let (target, operands) = parse(input);
+    if resolve(target, &operands) {
+        debug!("{target} = {operands:?}");
+        target
+    } else {
+        0
+    }
 }
 
 pub fn main<R: BufRead>(reader: &mut R, part: usize) -> String {
@@ -30,6 +49,7 @@ pub fn main<R: BufRead>(reader: &mut R, part: usize) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::common;
     use parameterized::parameterized;
 
     #[parameterized(input={
@@ -41,5 +61,16 @@ mod tests {
     })]
     fn test_2024d7_parse(input: &str, expected: (i64, Vec<i64>)) {
         assert_eq!(parse(&input), expected);
+    }
+
+    #[test]
+    fn test_2024d7_resolve() {
+        assert!(!resolve(16183610, &vec!(62, 7, 96, 8, 6, 8, 52, 3, 3, 47)));
+    }
+
+    #[test]
+    fn test_2024d7p1() {
+        let mut reader = common::load_fixture("tests/fixtures/2024/day7.txt");
+        assert_eq!(main(&mut reader, 1), "3749");
     }
 }

@@ -89,7 +89,7 @@ fn calc(board: &Vec<Vec<char>>) -> usize {
     acc
 }
 
-pub fn print<R: BufRead>(reader: &mut R, part: usize) -> String {
+pub fn print<R: BufRead>(reader: &mut R, _part: usize) -> String {
     let mut board: Vec<Vec<char>> = reader
         .lines()
         .map(|x| x.unwrap())

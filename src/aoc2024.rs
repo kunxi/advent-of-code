@@ -1,3 +1,4 @@
+pub mod bridge_repair;
 pub mod ceres_search;
 pub mod guard_gallivant;
 pub mod historian_hysteria;

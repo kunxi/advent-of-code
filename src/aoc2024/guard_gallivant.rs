@@ -1,4 +1,4 @@
-use std::{collections::HashMap, io::BufRead};
+use std::io::BufRead;
 
 enum Direction {
     North,
@@ -7,7 +7,7 @@ enum Direction {
     West,
 }
 
-pub fn main<R: BufRead>(reader: &mut R, part: usize) -> String {
+pub fn main<R: BufRead>(reader: &mut R, _part: usize) -> String {
     let mut maze: Vec<Vec<char>> = reader
         .lines()
         .map(|x| x.unwrap())

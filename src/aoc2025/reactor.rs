@@ -62,7 +62,7 @@ fn count_paths(graph: &HashMap<String, Vec<String>>, start: &str, end: &str) -> 
     }
 }
 
-fn count_paths_with_components(
+fn _count_paths_with_components(
     graph: &HashMap<String, Vec<String>>,
     start: &str,
     end: &str,
@@ -89,7 +89,7 @@ fn count_paths_with_components(
             .iter()
             .map(|v| {
                 let mut new_path = path.clone();
-                return count_paths_with_components(graph, v, end, &mut new_path);
+                return _count_paths_with_components(graph, v, end, &mut new_path);
             })
             .sum(),
         None => return 0,
@@ -107,7 +107,7 @@ mod tests {
         assert_eq!(find_path(&mut reader, 1), "5");
     }
 
-    fn test_2025d11p2() {
+    fn _test_2025d11p2() {
         let mut reader = common::load_fixture("tests/fixtures/2025/day11p2.txt");
         assert_eq!(find_path(&mut reader, 2), "2");
     }

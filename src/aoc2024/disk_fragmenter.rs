@@ -28,20 +28,7 @@ fn checksum(segs: &VecDeque<(usize, Option<usize>, usize)>) -> usize {
         .sum::<usize>()
 }
 
-fn solve(input: &str) -> usize {
-    // Use the segment list to manage: (index, Some(ID), run-length)
-    let mut segs: VecDeque<(usize, Option<usize>, usize)> = VecDeque::new();
-    let mut index: usize = 0;
-
-    for (i, c) in input.char_indices() {
-        let id = if i % 2 == 0 { Some(i / 2) } else { None };
-        let rle = c.to_digit(10).unwrap() as usize;
-        if rle > 0 {
-            segs.push_back((index, id, rle));
-        }
-        index += rle;
-    }
-
+fn move_sectors(segs: &mut VecDeque<(usize, Option<usize>, usize)>) {
     // move the sectors to free spaces
     let mut free_cursor = 0;
     let mut file_cursor = segs.len() - 1;
@@ -90,22 +77,84 @@ fn solve(input: &str) -> usize {
                 moved = 0;
             }
         }
-        dump(&segs);
     }
     if moved > 0 {
         let (idx, id_opt, rle) = segs[file_cursor];
         segs[file_cursor] = (idx, id_opt, rle - moved);
     }
+}
 
+fn move_files(segs: &mut VecDeque<(usize, Option<usize>, usize)>) {
+    // Move file in one shot
+    let mut file_cursor = segs.len() - 1;
+
+    while file_cursor > 0 {
+        if segs[file_cursor].1.is_none() {
+            file_cursor -= 1;
+            continue;
+        }
+
+        let (_, id_opt, rle) = segs[file_cursor];
+        // Search the free block
+        for free_cursor in 0..file_cursor {
+            match segs[free_cursor] {
+                (index, None, space) => {
+                    match rle.cmp(&space) {
+                        Ordering::Equal => {
+                            segs[free_cursor] = (index, id_opt, rle);
+                            segs.remove(file_cursor);
+                            break;
+                        }
+                        Ordering::Less => {
+                            segs[free_cursor] = (index, id_opt, rle);
+
+                            let remaining = space - rle;
+                            segs[free_cursor] = (index, id_opt, rle);
+                            segs.insert(free_cursor + 1, (index + rle, None, remaining));
+                            file_cursor += 1; // compensate the added free block.
+
+                            // Clean up the file block
+                            segs.remove(file_cursor);
+                            break;
+                        }
+                        Ordering::Greater => {}
+                    }
+                }
+                _ => {}
+            }
+        }
+        file_cursor -= 1
+    }
+}
+
+fn solve(input: &str, part: usize) -> usize {
+    // Use the segment list to manage: (index, Some(ID), run-length)
+    let mut segs: VecDeque<(usize, Option<usize>, usize)> = VecDeque::new();
+    let mut index: usize = 0;
+
+    for (i, c) in input.char_indices() {
+        let id = if i % 2 == 0 { Some(i / 2) } else { None };
+        let rle = c.to_digit(10).unwrap() as usize;
+        if rle > 0 {
+            segs.push_back((index, id, rle));
+        }
+        index += rle;
+    }
+
+    if part == 1 {
+        move_sectors(&mut segs);
+    } else {
+        move_files(&mut segs);
+    }
     // Compute the checksum
     checksum(&segs)
 }
 
-pub fn main<R: BufRead>(reader: &mut R, _part: usize) -> String {
+pub fn main<R: BufRead>(reader: &mut R, part: usize) -> String {
     reader
         .lines()
         .map(|x| x.unwrap())
-        .map(|x| solve(&x))
+        .map(|x| solve(&x, part))
         .sum::<usize>()
         .to_string()
 }
@@ -116,6 +165,11 @@ mod tests {
 
     #[test]
     fn test_2024d9p1() {
-        assert_eq!(solve("2333133121414131402"), 1928);
+        assert_eq!(solve("2333133121414131402", 1), 1928);
+    }
+
+    #[test]
+    fn test_2024d9p2() {
+        assert_eq!(solve("2333133121414131402", 2), 2858);
     }
 }

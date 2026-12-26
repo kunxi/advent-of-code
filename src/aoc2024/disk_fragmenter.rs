@@ -3,7 +3,7 @@ use std::collections::VecDeque;
 use std::io::BufRead;
 use std::iter::repeat_n;
 
-fn dump(segs: &VecDeque<(usize, Option<usize>, usize)>) -> String {
+fn _dump(segs: &VecDeque<(usize, Option<usize>, usize)>) -> String {
     segs.iter()
         .map(|seg| {
             let (_, id_opt, rle) = seg;

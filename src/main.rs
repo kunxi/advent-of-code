@@ -57,6 +57,7 @@ fn main() -> Result<()> {
         (2024, 4) => ("Ceres Search", aoc2024::ceres_search::main),
         (2024, 6) => ("Guard Gallivant", aoc2024::guard_gallivant::main),
         (2024, 7) => ("Bridge Repair", aoc2024::bridge_repair::main),
+        (2024, 9) => ("Disk Fragmenter", aoc2024::disk_fragmenter::main),
 
         // 2025
         (2025, 1) => ("Secret Entrance", aoc2025::secret_entrance::get_password),

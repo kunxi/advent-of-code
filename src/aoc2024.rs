@@ -1,5 +1,6 @@
 pub mod bridge_repair;
 pub mod ceres_search;
+pub mod claw_contraption;
 pub mod disk_fragmenter;
 pub mod guard_gallivant;
 pub mod historian_hysteria;

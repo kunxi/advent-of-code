@@ -61,6 +61,7 @@ fn main() -> Result<()> {
         (2024, 10) => ("Hoof It", aoc2024::hoof_it::main),
         (2024, 11) => ("Plutonian Pebbles", aoc2024::plutonian_pebbles::main),
         (2024, 13) => ("Claw Contraption", aoc2024::claw_contraption::main),
+        (2024, 14) => ("Restroom Redoubt", aoc2024::restroom_redoubt::main),
 
         // 2025
         (2025, 1) => ("Secret Entrance", aoc2025::secret_entrance::get_password),

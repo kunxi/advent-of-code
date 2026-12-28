@@ -1,3 +1,5 @@
+use std::cmp::Reverse;
+use std::collections::{BinaryHeap, HashSet};
 use std::io::BufRead;
 
 #[derive(PartialEq, Eq, Debug)]
@@ -21,30 +23,63 @@ fn parse(input: &str) -> Agent {
     }
 }
 
-fn resolve(agents: &Vec<Agent>, width: i64, height: i64) -> i64 {
-    let acc: Vec<i64> = agents
+fn walk(agents: &Vec<Agent>, width: i64, height: i64, loops: i64) -> Vec<(i64, i64)> {
+    agents
         .iter()
         .map(|agent| {
-            let x = agent.x + agent.vx * 100;
-            let y = agent.y + agent.vy * 100;
+            let x = agent.x + agent.vx * loops;
+            let y = agent.y + agent.vy * loops;
             (x.rem_euclid(width), y.rem_euclid(height))
         })
-        .fold(vec![0, 0, 0, 0], |mut acc, (x, y)| {
-            if x < width / 2 && y < height / 2 {
-                acc[1] += 1;
-            }
-            if x > width / 2 && y < height / 2 {
-                acc[0] += 1;
-            }
-            if x < width / 2 && y > height / 2 {
-                acc[2] += 1;
-            }
-            if x > width / 2 && y > height / 2 {
-                acc[3] += 1;
-            }
-            acc
-        });
+        .collect()
+}
+
+fn resolve(agents: &Vec<Agent>, width: i64, height: i64) -> i64 {
+    let acc: Vec<i64> =
+        walk(&agents, width, height, 100)
+            .iter()
+            .fold(vec![0, 0, 0, 0], |mut acc, &(x, y)| {
+                if x < width / 2 && y < height / 2 {
+                    acc[1] += 1;
+                }
+                if x > width / 2 && y < height / 2 {
+                    acc[0] += 1;
+                }
+                if x < width / 2 && y > height / 2 {
+                    acc[2] += 1;
+                }
+                if x > width / 2 && y > height / 2 {
+                    acc[3] += 1;
+                }
+                acc
+            });
     acc.iter().product()
+}
+
+fn render(agents: &Vec<Agent>, width: i64, height: i64, loops: i64) {
+    let set: HashSet<_> = walk(&agents, width, height, loops).into_iter().collect();
+
+    let mut heap: BinaryHeap<_> = set
+        .into_iter()
+        .map(|(x, y)| (Reverse(y), Reverse(x)))
+        .collect();
+
+    for i in 0..height {
+        for j in 0..width {
+            match heap.peek() {
+                Some(&(Reverse(y), Reverse(x))) => {
+                    if y == i && x == j {
+                        print!("*");
+                        heap.pop();
+                    } else {
+                        print!(".");
+                    }
+                }
+                _ => print!("."),
+            }
+        }
+        println!();
+    }
 }
 
 pub fn main<R: BufRead>(reader: &mut R, part: usize) -> String {
@@ -53,7 +88,12 @@ pub fn main<R: BufRead>(reader: &mut R, part: usize) -> String {
         .map(|x| x.unwrap())
         .map(|x| parse(&x))
         .collect();
-    resolve(&agents, 101, 103).to_string()
+    if part == 1 {
+        resolve(&agents, 101, 103).to_string()
+    } else {
+        render(&agents, 101, 103, 400);
+        "part 2".to_string()
+    }
 }
 
 #[cfg(test)]

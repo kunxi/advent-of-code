@@ -33,23 +33,23 @@ fn solve(mut maze: &mut Vec<Vec<i32>>) -> i32 {
     // A simplified Dijkstra algorithm.
     while !stack.is_empty() {
         let mut next_stack: Vec<(usize, usize)> = Vec::new();
-        stack.iter().for_each(|(x, y)| {
-            let val: i32 = maze[*y][*x];
+        stack.iter().for_each(|&(x, y)| {
+            let val: i32 = maze[y][x];
 
-            if x + 1 < cols && maze[*y][*x + 1] >= 0 {
-                update(&mut maze, &mut next_stack, *x + 1, *y, val);
+            if x + 1 < cols && maze[y][x + 1] >= 0 {
+                update(&mut maze, &mut next_stack, x + 1, y, val);
             }
 
-            if *x > 0 && maze[*y][*x - 1] >= 0 {
-                update(&mut maze, &mut next_stack, *x - 1, *y, val);
+            if x > 0 && maze[y][x - 1] >= 0 {
+                update(&mut maze, &mut next_stack, x - 1, y, val);
             }
 
-            if y + 1 < rows && maze[*y + 1][*x] >= 0 {
-                update(&mut maze, &mut next_stack, *x, *y + 1, val);
+            if y + 1 < rows && maze[y + 1][x] >= 0 {
+                update(&mut maze, &mut next_stack, x, y + 1, val);
             }
 
-            if *y > 0 && maze[*y - 1][*x] >= 0 {
-                update(&mut maze, &mut next_stack, *x, *y - 1, val);
+            if y > 0 && maze[y - 1][x] >= 0 {
+                update(&mut maze, &mut next_stack, x, y - 1, val);
             }
         });
         stack = next_stack.clone();

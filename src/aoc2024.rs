@@ -7,5 +7,6 @@ pub mod historian_hysteria;
 pub mod hoof_it;
 pub mod mull_it_over;
 pub mod plutonian_pebbles;
+pub mod ram_run;
 pub mod red_nosed_reports;
 pub mod restroom_redoubt;

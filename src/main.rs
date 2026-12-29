@@ -62,6 +62,10 @@ fn main() -> Result<()> {
         (2024, 11) => ("Plutonian Pebbles", aoc2024::plutonian_pebbles::main),
         (2024, 13) => ("Claw Contraption", aoc2024::claw_contraption::main),
         (2024, 14) => ("Restroom Redoubt", aoc2024::restroom_redoubt::main),
+        (2024, 17) => (
+            "Chronospatial Computer",
+            aoc2024::chronospatial_computer::main,
+        ),
         (2024, 18) => ("RAM Run", aoc2024::ram_run::main),
 
         // 2025

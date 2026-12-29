@@ -1,4 +1,5 @@
 use itertools::Itertools;
+use log::debug;
 use std::io::BufRead;
 
 fn combo(val: u32, a: u32, b: u32, c: u32) -> u32 {
@@ -14,20 +15,20 @@ fn combo(val: u32, a: u32, b: u32, c: u32) -> u32 {
 fn compute(input: &str, mut a: u32, mut b: u32, mut c: u32) -> (String, u32, u32, u32) {
     let tokens: Vec<&str> = input.split(',').collect();
     let program: Vec<(usize, &[&str])> = tokens.chunks(2).enumerate().collect();
-    println!("program={program:?}, a={a}, b={b}, c={c}");
+    debug!("program={program:?}, a={a}, b={b}, c={c}");
 
     let mut pc: usize = 0;
     let mut stdout: Vec<u32> = Vec::new();
 
     while pc < program.len() {
         let (_, pair) = program[pc];
-        println!("a={a} b={b} c={c} pc={pc} pair={pair:?}, stdout={stdout:?}");
+        debug!("a={a} b={b} c={c} pc={pc} pair={pair:?}, stdout={stdout:?}");
         let (op, op2) = (pair[0], pair[1]);
         let operand = op2.parse::<u32>().expect("not an integer");
         match op {
             "0" => {
                 // adv
-                a = a / 2u32.pow(operand);
+                a = a / 2u32.pow(combo(operand, a, b, c));
             }
             "1" => {
                 // bxl
@@ -53,11 +54,11 @@ fn compute(input: &str, mut a: u32, mut b: u32, mut c: u32) -> (String, u32, u32
             }
             "6" => {
                 // bdv
-                b = a / 2u32.pow(operand);
+                b = a / 2u32.pow(combo(operand, a, b, c));
             }
             "7" => {
                 // bdv
-                c = a / 2u32.pow(operand);
+                c = a / 2u32.pow(combo(operand, a, b, c));
             }
             _ => panic!("illegal op"),
         }

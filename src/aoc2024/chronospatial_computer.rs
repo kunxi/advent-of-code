@@ -67,14 +67,6 @@ fn compute(input: &str, mut a: u32, mut b: u32, mut c: u32) -> (String, u32, u32
     (stdout.iter().map(|x| x.to_string()).join(","), a, b, c)
 }
 
-fn retro(input: &str, mut a: u32, mut b: u32, mut c: u32) -> u32 {
-    // Retrofit the register A to output the program.
-    let tokens: Vec<&str> = input.split(',').collect();
-    let program: Vec<(usize, &[&str])> = tokens.chunks(2).enumerate().collect();
-    debug!("program={program:?}, a={a}, b={b}, c={c}");
-    // We only support one out, jnz operation in the program.
-}
-
 pub fn main<R: BufRead>(reader: &mut R, part: usize) -> String {
     let mut a = 0;
     let mut b = 0;
@@ -97,7 +89,6 @@ pub fn main<R: BufRead>(reader: &mut R, part: usize) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use env_logger;
     use parameterized::parameterized;
 
     #[parameterized(input={
@@ -134,11 +125,5 @@ mod tests {
         assert_eq!(a2, ea);
         assert_eq!(b2, eb);
         assert_eq!(c2, ec);
-    }
-
-    #[test]
-    fn test_2024d17p2() {
-        env_logger::init();
-        assert_eq!(retro("0,3,5,4,3,0", 2024, 0, 0), 117440);
     }
 }

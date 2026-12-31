@@ -6,6 +6,7 @@ pub mod disk_fragmenter;
 pub mod guard_gallivant;
 pub mod historian_hysteria;
 pub mod hoof_it;
+pub mod linear_layout;
 pub mod mull_it_over;
 pub mod plutonian_pebbles;
 pub mod ram_run;

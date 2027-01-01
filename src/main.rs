@@ -68,6 +68,7 @@ fn main() -> Result<()> {
         ),
         (2024, 18) => ("RAM Run", aoc2024::ram_run::main),
         (2024, 19) => ("Linen Layout", aoc2024::linear_layout::main),
+        (2024, 24) => ("Crossed Wires", aoc2024::crossed_wires::main),
 
         // 2025
         (2025, 1) => ("Secret Entrance", aoc2025::secret_entrance::get_password),

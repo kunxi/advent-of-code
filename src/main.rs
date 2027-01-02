@@ -53,6 +53,7 @@ fn main() -> Result<()> {
     {
         // 2023
         (2023, 1) => ("Trebuchet?!", aoc2023::trebuchet::main),
+        (2023, 2) => ("Cube Conundrum", aoc2023::cube_conundrum::main),
 
         // 2024
         (2024, 1) => ("Historian Hysteria", aoc2024::historian_hysteria::main),
